@@ -7204,6 +7204,800 @@
           "pts": 9.1
         }
       ]
+    },
+    "13": {
+      "0": [
+        {
+          "s": "QB",
+          "p": "P. Mahomes",
+          "t": "KC",
+          "pos": "QB",
+          "proj": 20.52,
+          "pts": 13.2
+        },
+        {
+          "s": "RB",
+          "p": "Q. Judkins",
+          "t": "CLE",
+          "pos": "RB",
+          "proj": 10.61,
+          "pts": 10.4
+        },
+        {
+          "s": "RB",
+          "p": "R. Harvey",
+          "t": "DEN",
+          "pos": "RB",
+          "proj": 8.44,
+          "pts": 17.6
+        },
+        {
+          "s": "WR",
+          "p": "J. Meyers",
+          "t": "JAX",
+          "pos": "WR",
+          "proj": 12.6,
+          "pts": 17.3
+        },
+        {
+          "s": "WR",
+          "p": "J. Tyson",
+          "t": "NO",
+          "pos": "WR",
+          "proj": 11.03,
+          "pts": 5.8
+        },
+        {
+          "s": "TE",
+          "p": "H. Fannin Jr.",
+          "t": "CLE",
+          "pos": "TE",
+          "proj": 9.49,
+          "pts": 11.1
+        },
+        {
+          "s": "FLEX",
+          "p": "J. Jefferson",
+          "t": "MIN",
+          "pos": "W/R/T",
+          "proj": 18.99,
+          "pts": 40.9
+        },
+        {
+          "s": "FLEX",
+          "p": "J. Smith-Njigba",
+          "t": "SEA",
+          "pos": "W/R/T",
+          "proj": 26.3,
+          "pts": 5.2
+        }
+      ],
+      "10": [
+        {
+          "s": "QB",
+          "p": "J. Goff",
+          "t": "DET",
+          "pos": "QB",
+          "proj": 23.55,
+          "pts": 17.32
+        },
+        {
+          "s": "RB",
+          "p": "C. Brown",
+          "t": "CIN",
+          "pos": "RB",
+          "proj": 13.0,
+          "pts": 10.3
+        },
+        {
+          "s": "RB",
+          "p": "A. Abdullah",
+          "t": "JAX",
+          "pos": "RB",
+          "proj": 8.11,
+          "pts": 9.48
+        },
+        {
+          "s": "WR",
+          "p": "T. McMillan",
+          "t": "CAR",
+          "pos": "WR",
+          "proj": 14.4,
+          "pts": 22.4
+        },
+        {
+          "s": "WR",
+          "p": "K. Shakir",
+          "t": "BUF",
+          "pos": "WR",
+          "proj": 11.43,
+          "pts": 20.0
+        },
+        {
+          "s": "TE",
+          "p": "K. Pitts Sr.",
+          "t": "ATL",
+          "pos": "TE",
+          "proj": 9.58,
+          "pts": 7.4
+        },
+        {
+          "s": "FLEX",
+          "p": "M. Lemon",
+          "t": "PHI",
+          "pos": "W/R/T",
+          "proj": 8.65,
+          "pts": 5.1
+        },
+        {
+          "s": "FLEX",
+          "p": "J. Cameron",
+          "t": "JAX",
+          "pos": "W/R/T",
+          "proj": 10.34,
+          "pts": 3.5
+        }
+      ],
+      "5": [
+        {
+          "s": "QB",
+          "p": "J. Burrow",
+          "t": "CIN",
+          "pos": "QB",
+          "proj": 21.92,
+          "pts": 10.24
+        },
+        {
+          "s": "RB",
+          "p": "K. Walker III",
+          "t": "KC",
+          "pos": "RB",
+          "proj": 16.59,
+          "pts": 19.0
+        },
+        {
+          "s": "RB",
+          "p": "B. Tuten",
+          "t": "JAX",
+          "pos": "RB",
+          "proj": 0.0,
+          "pts": 0.0
+        },
+        {
+          "s": "WR",
+          "p": "M. Nabers",
+          "t": "NYG",
+          "pos": "WR",
+          "proj": 15.6,
+          "pts": 4.7
+        },
+        {
+          "s": "WR",
+          "p": "R. Odunze",
+          "t": "CHI",
+          "pos": "WR",
+          "proj": 11.97,
+          "pts": 29.9
+        },
+        {
+          "s": "TE",
+          "p": "S. LaPorta",
+          "t": "DET",
+          "pos": "TE",
+          "proj": 11.8,
+          "pts": 5.3
+        },
+        {
+          "s": "FLEX",
+          "p": "J. Jacobs",
+          "t": "GB",
+          "pos": "W/R/T",
+          "proj": 14.88,
+          "pts": 10.7
+        },
+        {
+          "s": "FLEX",
+          "p": "O. Hampton",
+          "t": "LAC",
+          "pos": "W/R/T",
+          "proj": 13.2,
+          "pts": 4.9
+        }
+      ],
+      "8": [
+        {
+          "s": "QB",
+          "p": "C. Williams",
+          "t": "CHI",
+          "pos": "QB",
+          "proj": 20.13,
+          "pts": 27.16
+        },
+        {
+          "s": "RB",
+          "p": "R. Stevenson",
+          "t": "NE",
+          "pos": "RB",
+          "proj": 14.77,
+          "pts": 15.6
+        },
+        {
+          "s": "RB",
+          "p": "Z. Charbonnet",
+          "t": "SEA",
+          "pos": "RB",
+          "proj": 17.38,
+          "pts": 26.5
+        },
+        {
+          "s": "WR",
+          "p": "J. Chase",
+          "t": "CIN",
+          "pos": "WR",
+          "proj": 18.93,
+          "pts": 29.2
+        },
+        {
+          "s": "WR",
+          "p": "J. Downs",
+          "t": "KC",
+          "pos": "WR",
+          "proj": 8.49,
+          "pts": 17.18
+        },
+        {
+          "s": "TE",
+          "p": "G. Kittle",
+          "t": "SF",
+          "pos": "TE",
+          "proj": 13.65,
+          "pts": 14.8
+        },
+        {
+          "s": "FLEX",
+          "p": "C. Olave",
+          "t": "NO",
+          "pos": "W/R/T",
+          "proj": 15.39,
+          "pts": 1.9
+        },
+        {
+          "s": "FLEX",
+          "p": "T. Hockenson",
+          "t": "MIN",
+          "pos": "W/R/T",
+          "proj": 12.39,
+          "pts": 10.8
+        }
+      ],
+      "9": [
+        {
+          "s": "QB",
+          "p": "J. McCarthy",
+          "t": "NYG",
+          "pos": "QB",
+          "proj": 16.74,
+          "pts": 18.02
+        },
+        {
+          "s": "RB",
+          "p": "D. Sampson",
+          "t": "CLE",
+          "pos": "RB",
+          "proj": 8.35,
+          "pts": 10.85
+        },
+        {
+          "s": "RB",
+          "p": "T. Pollard",
+          "t": "TEN",
+          "pos": "RB",
+          "proj": 16.68,
+          "pts": 11.7
+        },
+        {
+          "s": "WR",
+          "p": "R. Shaheed",
+          "t": "SEA",
+          "pos": "WR",
+          "proj": 9.52,
+          "pts": 6.2
+        },
+        {
+          "s": "WR",
+          "p": "K. Mumpfield",
+          "t": "LAR",
+          "pos": "WR",
+          "proj": 10.44,
+          "pts": 6.3
+        },
+        {
+          "s": "TE",
+          "p": "D. Kincaid",
+          "t": "BUF",
+          "pos": "TE",
+          "proj": 9.51,
+          "pts": 14.1
+        },
+        {
+          "s": "FLEX",
+          "p": "P. Bryant",
+          "t": "DEN",
+          "pos": "W/R/T",
+          "proj": 8.02,
+          "pts": 31.5
+        },
+        {
+          "s": "FLEX",
+          "p": "S. Barkley",
+          "t": "PHI",
+          "pos": "W/R/T",
+          "proj": 11.07,
+          "pts": 23.8
+        }
+      ],
+      "1": [
+        {
+          "s": "QB",
+          "p": "C. Ward",
+          "t": "TEN",
+          "pos": "QB",
+          "proj": 17.99,
+          "pts": 30.1
+        },
+        {
+          "s": "RB",
+          "p": "J. Williams",
+          "t": "DAL",
+          "pos": "RB",
+          "proj": 14.23,
+          "pts": 7.6
+        },
+        {
+          "s": "RB",
+          "p": "K. Williams",
+          "t": "LAR",
+          "pos": "RB",
+          "proj": 13.55,
+          "pts": 2.5
+        },
+        {
+          "s": "WR",
+          "p": "A. St. Brown",
+          "t": "DET",
+          "pos": "WR",
+          "proj": 20.65,
+          "pts": 12.1
+        },
+        {
+          "s": "WR",
+          "p": "E. Egbuka",
+          "t": "TB",
+          "pos": "WR",
+          "proj": 10.94,
+          "pts": 10.7
+        },
+        {
+          "s": "TE",
+          "p": "T. Kelce",
+          "t": "KC",
+          "pos": "TE",
+          "proj": 11.73,
+          "pts": 6.4
+        },
+        {
+          "s": "FLEX",
+          "p": "C. Hubbard",
+          "t": "CAR",
+          "pos": "W/R/T",
+          "proj": 16.3,
+          "pts": 13.2
+        },
+        {
+          "s": "FLEX",
+          "p": "C. Kupp",
+          "t": "SEA",
+          "pos": "W/R/T",
+          "proj": 7.79,
+          "pts": 2.2
+        }
+      ],
+      "6": [
+        {
+          "s": "QB",
+          "p": "B. Purdy",
+          "t": "SF",
+          "pos": "QB",
+          "proj": 22.69,
+          "pts": 37.32
+        },
+        {
+          "s": "RB",
+          "p": "B. Robinson",
+          "t": "ATL",
+          "pos": "RB",
+          "proj": 21.36,
+          "pts": 15.2
+        },
+        {
+          "s": "RB",
+          "p": "B. Corum",
+          "t": "LAR",
+          "pos": "RB",
+          "proj": 15.34,
+          "pts": 13.0
+        },
+        {
+          "s": "WR",
+          "p": "G. Pickens",
+          "t": "DAL",
+          "pos": "WR",
+          "proj": 14.61,
+          "pts": 5.3
+        },
+        {
+          "s": "WR",
+          "p": "R. Rice",
+          "t": "KC",
+          "pos": "WR",
+          "proj": 12.2,
+          "pts": 9.2
+        },
+        {
+          "s": "TE",
+          "p": "T. Kraft",
+          "t": "GB",
+          "pos": "TE",
+          "proj": 11.13,
+          "pts": 3.7
+        },
+        {
+          "s": "FLEX",
+          "p": "J. Mason",
+          "t": "MIN",
+          "pos": "W/R/T",
+          "proj": 10.36,
+          "pts": 11.5
+        },
+        {
+          "s": "FLEX",
+          "p": "D. Montgomery",
+          "t": "HOU",
+          "pos": "W/R/T",
+          "proj": 10.16,
+          "pts": 7.9
+        }
+      ],
+      "7": [
+        {
+          "s": "QB",
+          "p": "C. Stroud",
+          "t": "HOU",
+          "pos": "QB",
+          "proj": 19.01,
+          "pts": 13.82
+        },
+        {
+          "s": "RB",
+          "p": "J. Gibbs",
+          "t": "DET",
+          "pos": "RB",
+          "proj": 27.09,
+          "pts": 23.5
+        },
+        {
+          "s": "RB",
+          "p": "J. Coleman",
+          "t": "DEN",
+          "pos": "RB",
+          "proj": 17.01,
+          "pts": 16.3
+        },
+        {
+          "s": "WR",
+          "p": "J. Williams",
+          "t": "DET",
+          "pos": "WR",
+          "proj": 12.98,
+          "pts": 3.4
+        },
+        {
+          "s": "WR",
+          "p": "D. London",
+          "t": "ATL",
+          "pos": "WR",
+          "proj": 17.3,
+          "pts": 22.8
+        },
+        {
+          "s": "TE",
+          "p": "D. Waller",
+          "t": "CAR",
+          "pos": "TE",
+          "proj": 7.38,
+          "pts": 12.1
+        },
+        {
+          "s": "FLEX",
+          "p": "D. Smith",
+          "t": "PHI",
+          "pos": "W/R/T",
+          "proj": 17.02,
+          "pts": 16.0
+        },
+        {
+          "s": "FLEX",
+          "p": "B. Irving",
+          "t": "TB",
+          "pos": "W/R/T",
+          "proj": 21.1,
+          "pts": 20.8
+        }
+      ],
+      "11": [
+        {
+          "s": "QB",
+          "p": "B. Young",
+          "t": "CAR",
+          "pos": "QB",
+          "proj": 18.09,
+          "pts": 24.2
+        },
+        {
+          "s": "RB",
+          "p": "O. Gordon II",
+          "t": "MIA",
+          "pos": "RB",
+          "proj": 12.33,
+          "pts": 5.6
+        },
+        {
+          "s": "RB",
+          "p": "T. Etienne Jr.",
+          "t": "NO",
+          "pos": "RB",
+          "proj": 11.26,
+          "pts": 13.4
+        },
+        {
+          "s": "WR",
+          "p": "N. Collins",
+          "t": "HOU",
+          "pos": "WR",
+          "proj": 14.2,
+          "pts": 4.5
+        },
+        {
+          "s": "WR",
+          "p": "L. McConkey",
+          "t": "LAC",
+          "pos": "WR",
+          "proj": 11.08,
+          "pts": 17.2
+        },
+        {
+          "s": "TE",
+          "p": "A. Barner",
+          "t": "SEA",
+          "pos": "TE",
+          "proj": 7.85,
+          "pts": 16.6
+        },
+        {
+          "s": "FLEX",
+          "p": "J. Coker",
+          "t": "CAR",
+          "pos": "W/R/T",
+          "proj": 12.76,
+          "pts": 2.0
+        },
+        {
+          "s": "FLEX",
+          "p": "M. Evans",
+          "t": "SF",
+          "pos": "W/R/T",
+          "proj": 14.87,
+          "pts": 9.4
+        }
+      ],
+      "4": [
+        {
+          "s": "QB",
+          "p": "J. Allen",
+          "t": "BUF",
+          "pos": "QB",
+          "proj": 23.48,
+          "pts": 25.68
+        },
+        {
+          "s": "RB",
+          "p": "J. Warren",
+          "t": "PIT",
+          "pos": "RB",
+          "proj": 14.03,
+          "pts": 11.7
+        },
+        {
+          "s": "RB",
+          "p": "A. Jones Sr.",
+          "t": "MIN",
+          "pos": "RB",
+          "proj": 10.73,
+          "pts": 16.8
+        },
+        {
+          "s": "WR",
+          "p": "D. Moore",
+          "t": "BUF",
+          "pos": "WR",
+          "proj": 13.65,
+          "pts": 7.5
+        },
+        {
+          "s": "WR",
+          "p": "C. Tate",
+          "t": "TEN",
+          "pos": "WR",
+          "proj": 14.14,
+          "pts": 30.7
+        },
+        {
+          "s": "TE",
+          "p": "D. Schultz",
+          "t": "HOU",
+          "pos": "TE",
+          "proj": 7.52,
+          "pts": 1.5
+        },
+        {
+          "s": "FLEX",
+          "p": "K. Concepcion Jr.",
+          "t": "CLE",
+          "pos": "W/R/T",
+          "proj": 10.16,
+          "pts": 17.4
+        },
+        {
+          "s": "FLEX",
+          "p": "D. Metcalf",
+          "t": "PIT",
+          "pos": "W/R/T",
+          "proj": 9.38,
+          "pts": 9.9
+        }
+      ],
+      "3": [
+        {
+          "s": "QB",
+          "p": "D. Prescott",
+          "t": "DAL",
+          "pos": "QB",
+          "proj": 19.23,
+          "pts": 9.82
+        },
+        {
+          "s": "RB",
+          "p": "T. Allgeier",
+          "t": "ARI",
+          "pos": "RB",
+          "proj": 14.16,
+          "pts": 21.8
+        },
+        {
+          "s": "RB",
+          "p": "D. Swift",
+          "t": "CHI",
+          "pos": "RB",
+          "proj": 13.6,
+          "pts": 3.5
+        },
+        {
+          "s": "WR",
+          "p": "C. Lamb",
+          "t": "DAL",
+          "pos": "WR",
+          "proj": 19.13,
+          "pts": 20.9
+        },
+        {
+          "s": "WR",
+          "p": "L. Burden III",
+          "t": "CHI",
+          "pos": "WR",
+          "proj": 14.7,
+          "pts": 8.5
+        },
+        {
+          "s": "TE",
+          "p": "S. Roush",
+          "t": "CHI",
+          "pos": "TE",
+          "proj": 6.59,
+          "pts": 0.0
+        },
+        {
+          "s": "FLEX",
+          "p": "C. Watson",
+          "t": "GB",
+          "pos": "W/R/T",
+          "proj": 16.78,
+          "pts": 20.3
+        },
+        {
+          "s": "FLEX",
+          "p": "D. Singletary",
+          "t": "NYG",
+          "pos": "W/R/T",
+          "proj": 12.45,
+          "pts": 11.2
+        }
+      ],
+      "2": [
+        {
+          "s": "QB",
+          "p": "S. Darnold",
+          "t": "SEA",
+          "pos": "QB",
+          "proj": 21.62,
+          "pts": 6.28
+        },
+        {
+          "s": "RB",
+          "p": "J. Cook III",
+          "t": "BUF",
+          "pos": "RB",
+          "proj": 16.83,
+          "pts": 14.3
+        },
+        {
+          "s": "RB",
+          "p": "C. McCaffrey",
+          "t": "SF",
+          "pos": "RB",
+          "proj": 20.69,
+          "pts": 24.8
+        },
+        {
+          "s": "WR",
+          "p": "M. Golden",
+          "t": "GB",
+          "pos": "WR",
+          "proj": 18.02,
+          "pts": 25.6
+        },
+        {
+          "s": "WR",
+          "p": "S. Diggs",
+          "t": "WAS",
+          "pos": "WR",
+          "proj": 13.8,
+          "pts": 6.0
+        },
+        {
+          "s": "TE",
+          "p": "T. McBride",
+          "t": "ARI",
+          "pos": "TE",
+          "proj": 16.14,
+          "pts": 13.4
+        },
+        {
+          "s": "FLEX",
+          "p": "C. Okonkwo",
+          "t": "WAS",
+          "pos": "W/R/T",
+          "proj": 10.16,
+          "pts": 3.2
+        },
+        {
+          "s": "FLEX",
+          "p": "G. Bernard",
+          "t": "PIT",
+          "pos": "W/R/T",
+          "proj": 8.16,
+          "pts": 1.3
+        }
+      ]
     }
   }
 }
