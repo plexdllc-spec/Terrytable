@@ -3,7 +3,7 @@
   "teams": {
     "0": {
       "po": "clinched",
-      "bye": "clinched"
+      "bye": "eliminated"
     },
     "1": {
       "po": "clinched",
@@ -11,14 +11,14 @@
     },
     "2": {
       "po": "clinched",
-      "bye": "eliminated"
+      "bye": "clinched"
     },
     "3": {
       "po": "clinched",
       "bye": "eliminated"
     },
     "4": {
-      "po": "clinched",
+      "po": "eliminated",
       "bye": "eliminated"
     },
     "5": {
@@ -30,7 +30,7 @@
       "bye": "eliminated"
     },
     "7": {
-      "po": "eliminated",
+      "po": "clinched",
       "bye": "eliminated"
     },
     "8": {
