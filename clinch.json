@@ -1,1 +1,53 @@
-{"after_week": 14, "teams": {"0": {}, "1": {}, "2": {}, "3": {}, "4": {}, "5": {}, "6": {}, "7": {}, "8": {}, "9": {}, "10": {}, "11": {}}}
+{
+  "after_week": 14,
+  "teams": {
+    "0": {
+      "po": "clinched",
+      "bye": "clinched"
+    },
+    "1": {
+      "po": "clinched",
+      "bye": "clinched"
+    },
+    "2": {
+      "po": "clinched",
+      "bye": "eliminated"
+    },
+    "3": {
+      "po": "clinched",
+      "bye": "eliminated"
+    },
+    "4": {
+      "po": "clinched",
+      "bye": "eliminated"
+    },
+    "5": {
+      "po": "clinched",
+      "bye": "eliminated"
+    },
+    "6": {
+      "po": "eliminated",
+      "bye": "eliminated"
+    },
+    "7": {
+      "po": "eliminated",
+      "bye": "eliminated"
+    },
+    "8": {
+      "po": "eliminated",
+      "bye": "eliminated"
+    },
+    "9": {
+      "po": "eliminated",
+      "bye": "eliminated"
+    },
+    "10": {
+      "po": "eliminated",
+      "bye": "eliminated"
+    },
+    "11": {
+      "po": "eliminated",
+      "bye": "eliminated"
+    }
+  }
+}
