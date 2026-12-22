@@ -741,6 +741,56 @@
       return { t: r.team, ti: r.i, v: v, txt: signed(v, f1), cls: v >= 0 ? 'pos' : 'neg', sub: 'Beat it in ' + beat + ' of ' + n + ' weeks' };
     }).sort(function (a, b) { return b.v - a.v; }), { div: true });
   }
+  // Season awards, one per kind of bragging right. Exact ties share the award.
+  function seasonAwards(d) {
+    var rows = analyze(d);
+    rows.forEach(function (r) {
+      var q = r.aw = { hb: 0, cw: 0, cl: 0, wm: 0, wn: 0 };
+      d.keys.forEach(function (n) {
+        var c = Math.round((r.wk[n].pts - r.wk[n].opp) * 100);
+        if (c < 0 && c > -500) q.hb++;
+        if (c > 0 && c < 1000) q.cw++; else if (c < 0 && c > -1000) q.cl++;
+        if (c > 0) { q.wm += c / 100; q.wn++; }
+      });
+    });
+    function top(score) {
+      var mx = Math.max.apply(null, rows.map(score));
+      return rows.filter(function (r) { return Math.abs(score(r) - mx) < 1e-9; });
+    }
+    function list(r) { return r.map(function (q) { return q.team; }).join(' and '); }
+    var out = [];
+    function add(name, why, win, txt) { if (win.length && win.length <= 3) out.push({ name: name, why: why, who: list(win), txt: txt(win[0]) }); }
+    var some = function (key) { return rows.some(function (r) { return r.aw[key] > 0; }); };
+    if (some('hb')) add('Heartbreak', 'Most losses by under 5 points', top(function (r) { return r.aw.hb; }), function (r) { return r.aw.hb + (r.aw.hb === 1 ? ' loss' : ' losses'); });
+    if (some('cw')) add('Ice Veins', 'Best record in games decided by under 10', top(function (r) { return r.aw.cw - r.aw.cl + r.aw.cw / 100; }), function (r) { return r.aw.cw + '-' + r.aw.cl; });
+    if (some('wn')) add('Blowout Bully', 'Biggest average winning margin', top(function (r) { return r.aw.wn ? r.aw.wm / r.aw.wn : 0; }), function (r) { return 'by ' + f1(r.aw.wm / r.aw.wn); });
+    add('Iron Man', 'Most weeks above the league average', top(function (r) { return r.above; }), function (r) { return r.above + ' of ' + d.keys.length; });
+    if (d.keys.length > 2) {
+      add('Glass Cannon', 'Scores swing the most week to week', top(function (r) { return r.sd; }), function (r) { return f1(r.lo) + ' to ' + f1(r.hi); });
+      add('Old Reliable', 'Scores change the least week to week', top(function (r) { return -r.sd; }), function (r) { return f1(r.lo) + ' to ' + f1(r.hi); });
+    }
+    if (rows.some(function (r) { return r.luck < -0.05; })) add('Schedule Victim', 'Most wins lost to a rough schedule', top(function (r) { return -r.luck; }), function (r) { return signed(r.luck, f1) + ' wins'; });
+    return out;
+  }
+  function renderAwards(host, d) {
+    var aw = seasonAwards(d), box = el('div', 'matchups aw');
+    aw.forEach(function (a) {
+      var row = el('div', 'prizeitem'), pw = el('span', 'pw', a.name), pn = el('span', 'pn', a.who);
+      pw.style.minWidth = '9.5rem'; pn.appendChild(el('small', 'aw-y', a.why));
+      row.appendChild(pw); row.appendChild(pn); row.appendChild(el('span', 'ps', a.txt)); box.appendChild(row);
+    });
+    host.appendChild(box);
+    host.appendChild(el('p', 'cap keep', 'Regular season through week ' + d.keys[d.keys.length - 1] + '. Ties share the award.'));
+    var b = el('button', 'btn', 'Send to the group chat'); b.type = 'button'; b.style.marginTop = '10px';
+    b.addEventListener('click', function () {
+      var text = "Terry's Table season awards\n" + aw.map(function (a) { return a.name + ': ' + a.who + ' (' + a.txt + ')'; }).join('\n') + '\n' + location.origin;
+      function said(t) { b.textContent = t; setTimeout(function () { b.textContent = 'Send to the group chat'; }, 2000); }
+      if (navigator.share) navigator.share({ text: text }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { said('Copied. Paste it in the chat.'); }, function () { said('Copy did not work'); });
+      else said('Sharing is not available here');
+    });
+    host.appendChild(b);
+  }
   function renderSuper(host, d) {
     var g = [];
     d.keys.forEach(function (n) {
@@ -771,13 +821,14 @@
   }
   function renderWhatif() {
     var d = getData();
-    ['x-swap', 'x-luck', 'x-effort', 'x-beat', 'x-super'].forEach(function (id) { $(id).textContent = ''; });
+    ['x-swap', 'x-luck', 'x-effort', 'x-beat', 'x-awards', 'x-super'].forEach(function (id) { $(id).textContent = ''; });
     if (d.sample || !d.keys.length) { $('x-swap').appendChild(el('p', 'cap', 'These appear once real weeks are loaded.')); return; }
     $('wmeta').textContent = 'This season through week ' + d.keys[d.keys.length - 1] + '.';
     renderSwap($('x-swap'), d);
     renderLuck($('x-luck'), d);
     renderEffort($('x-effort'), d);
     renderBeatProj($('x-beat'));
+    renderAwards($('x-awards'), d);
     renderSuper($('x-super'), d);
   }
 

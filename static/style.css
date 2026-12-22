@@ -389,6 +389,8 @@
   .bl-key b { display: inline-block; width: 18px; height: 5px; background: var(--gold-soft); margin-right: 6px; vertical-align: middle; }
   @media (max-width: 560px) { .blr { grid-template-columns: minmax(0, 9.4rem) minmax(0, 1fr) 2.9rem; gap: 8px; } .blr .nm small { display: none; } }
   .prizeitem { flex-wrap: wrap; overflow-wrap: anywhere; }
+  @media (max-width: 700px) { .aw .prizeitem { gap: 2px 10px; } .aw .pw { flex: 1; } .aw .ps { order: 1; } .aw .pn { order: 2; flex: 1 0 100%; } }
+  .aw-y { display: block; color: var(--muted); font-size: .85rem; font-weight: 400; }
   .dot2 { fill: var(--muted); opacity: .5; }
   .lk { cursor: pointer; outline: none; } .lk .hit { fill: transparent; } .lk .mk { fill: var(--muted); stroke: var(--bg); stroke-width: 2; }
   .lk.pos .mk { fill: var(--pos); } .lk.neg .mk { fill: var(--neg); } .lk:hover .mk, .lk:focus-visible .mk { stroke: var(--ink); }
