@@ -1248,6 +1248,10 @@
   }
   function histYears() { return Object.keys(HIST).sort(); }
   function gamesIn(rows) { return rows[0].w + rows[0].l; }
+  // Former managers: shown on season pages (marked *), left out of all-time totals, records, profiles and the dynasty race.
+  var FORMER = { 'zachary kring': 1, 'Danny': 1 };
+  function isFormer(m) { return !!FORMER[m]; }
+  function mgrLabel(m) { return isFormer(m) ? m + ' *' : m; }
   function renderAlltime() {
     var host = $('x-alltime'); host.textContent = '';
     if (!HIST) { host.appendChild(el('p', 'cap', 'Loading history...')); loadHist(function () { if (tab === 'alltime') RENDER.alltime(); }); return; }
@@ -1257,8 +1261,8 @@
     years.forEach(function (y) {
       var rows = HIST[y], g = gamesIn(rows);
       rows.forEach(function (r) {
-        recs.push({ y: y, r: r, g: g });
-        if (r.mgr === '(hidden)') return;
+        if (!isFormer(r.mgr)) recs.push({ y: y, r: r, g: g });
+        if (r.mgr === '(hidden)' || isFormer(r.mgr)) return;
         var m = M[r.mgr] || (M[r.mgr] = { n: r.mgr, s: 0, t1: 0, t2: 0, t3: 0, po: 0, w: 0, l: 0, pf: 0, g: 0, fin: 0, best: 99, teams: {} });
         m.s++; m.w += r.w; m.l += r.l; m.pf += r.pf; m.g += r.w + r.l; m.fin += r.r; m.best = Math.min(m.best, r.r);
         if (r.r === 1) m.t1++; if (r.r === 2) m.t2++; if (r.r === 3) m.t3++; if (r.r <= 6) m.po++;
@@ -1272,10 +1276,11 @@
         return [[String(k + 1), 'c1'], [m.n, 'l c2 team'], [String(m.t1), m.t1 ? 'pos' : ''], [String(m.t2), ''], [String(m.t3), ''], [m.po + '/' + m.s, ''], [String(m.s), ''],
           [m.w + '-' + m.l, ''], [(100 * m.w / (m.w + m.l)).toFixed(1) + '%', ''], [f1(m.pf / m.g), ''], [f1(m.fin / m.s), ''], [m.best === 1 ? 'Champ' : String(m.best), '']];
       }));
+    host.appendChild(el('p', 'cap', '* Former managers (Zachary Kring, Danny) are left out of all-time totals, records, profiles and the dynasty race. Their seasons still show on the season pages.'));
     function top(title, key, dir, fmt) {
       var a = recs.slice().sort(function (p, q) { return dir * (key(q) - key(p)); }).slice(0, 5);
       sec(host, title);
-      put(host, [['Year', ''], ['Team', 'l'], ['Manager', 'l'], ['Value', '']], a.map(function (x) { return [[x.y, ''], [x.r.team, 'l team'], [x.r.mgr, 'l'], [fmt(x), '']]; }));
+      put(host, [['Year', ''], ['Team', 'l'], ['Manager', 'l'], ['Value', '']], a.map(function (x) { return [[x.y, ''], [x.r.team, 'l team'], [mgrLabel(x.r.mgr), 'l'], [fmt(x), '']]; }));
     }
     top('Most points in a season (per game)', function (x) { return x.r.pf / x.g; }, 1, function (x) { return f1(x.r.pf / x.g) + ' (' + f1(x.r.pf) + ' total)'; });
     top('Best regular season records', function (x) { return x.r.w / x.g; }, 1, function (x) { return x.r.w + '-' + x.r.l + ' (finished ' + x.r.r + ')'; });
@@ -1296,7 +1301,7 @@
     put(host, [['Rank', 'c1'], ['Team', 'l c2'], ['Manager', 'l'], ['Record', ''], ['PF', ''], ['PA', ''], ['Diff', '']],
       rows.map(function (r) {
         var d = r.pf - r.pa;
-        return [[String(r.r), 'c1'], [r.team + (r.r === 1 ? ' (champion)' : ''), 'l c2 team'], [r.mgr, 'l'], [r.w + '-' + r.l, ''], [f2(r.pf), ''], [f2(r.pa), ''], [signed(d, f1), d >= 0 ? 'pos' : 'neg']];
+        return [[String(r.r), 'c1'], [r.team + (r.r === 1 ? ' (champion)' : ''), 'l c2 team'], [mgrLabel(r.mgr), 'l'], [r.w + '-' + r.l, ''], [f2(r.pf), ''], [f2(r.pa), ''], [signed(d, f1), d >= 0 ? 'pos' : 'neg']];
       }));
   }
 
@@ -1661,7 +1666,7 @@
   }
   function histRecs() {
     var out = [];
-    histYears().forEach(function (y) { var rows = HIST[y], g = gamesIn(rows); rows.forEach(function (r) { out.push({ y: y, r: r, g: g, wp: r.w / g }); }); });
+    histYears().forEach(function (y) { var rows = HIST[y], g = gamesIn(rows); rows.forEach(function (r) { if (!isFormer(r.mgr)) out.push({ y: y, r: r, g: g, wp: r.w / g }); }); });
     return out;
   }
 
