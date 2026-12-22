@@ -1670,7 +1670,7 @@
     return out;
   }
 
-  function profChart(host, years, series, sel) {
+  function profChart(host, years, series, sel, cmp, showAll) {
     var W = 480, H = 240, L = 30, R = 14, T = 14, B = 26, pw = W - L - R, ph = H - T - B, n = years.length;
     var x = function (i) { return L + pw * (n > 1 ? i / (n - 1) : 0.5); }, y = function (r) { return T + ph * (r - 1) / 11; };
     var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
@@ -1680,15 +1680,20 @@
     });
     svg.appendChild(sv('line', { x1: L, x2: W - R, y1: (y(6) + y(7)) / 2, y2: (y(6) + y(7)) / 2, 'class': 's-avg' }));
     years.forEach(function (yr, i) { if (i % 2 === 0 || n < 8) svg.appendChild(sv('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': 'ax' }, String(yr).slice(2))); });
-    function path(name, cls, w) {
+    function path(name, cls, w, col) {
       var d = '', pts = [];
       years.forEach(function (yr, i) { var r = series[name][yr]; if (r === undefined) return; pts.push([x(i), y(r)]); d += (d ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r).toFixed(1); });
-      if (d) svg.appendChild(sv('path', { d: d, fill: 'none', 'class': cls, 'stroke-width': w, 'stroke-linejoin': 'round' }));
+      if (d) { var at = { d: d, fill: 'none', 'class': cls, 'stroke-width': w, 'stroke-linejoin': 'round' }; if (col) at.style = 'stroke:' + col; svg.appendChild(sv('path', at)); }
       return pts;
     }
-    Object.keys(series).forEach(function (nm) { if (nm !== sel) path(nm, 'dot2l', 1); });
+    var grey = !cmp || showAll;
+    if (grey) Object.keys(series).forEach(function (nm) { if (nm !== sel && nm !== cmp) path(nm, 'dot2l', 1); });
     var pts = path(sel, 'selline', 2.6);
     pts.forEach(function (p) { svg.appendChild(sv('circle', { cx: p[0], cy: p[1], r: 3.8, 'class': 'dot' })); });
+    if (cmp) {
+      var pts2 = path(cmp, 'selline', 2.6, '#5fc8ff');
+      pts2.forEach(function (p) { svg.appendChild(sv('circle', { cx: p[0], cy: p[1], r: 3.8, 'class': 'dot', style: 'fill:#5fc8ff' })); });
+    }
     host.appendChild(svg);
   }
 
@@ -1701,20 +1706,42 @@
       return (tb - ta) || (by[b].length - by[a].length);
     });
     if (!profSel || !by[profSel]) profSel = names[0];
+    if (profCmp && (!by[profCmp] || profCmp === profSel)) profCmp = null;
     var bar = el('div', 'pick'), lab = el('label', 'meta', 'Manager'), sel = el('select');
     names.forEach(function (n) { var o = el('option', '', n); o.value = n; if (n === profSel) o.selected = true; sel.appendChild(o); });
-    sel.addEventListener('change', function () { profSel = sel.value; renderProfiles(); });
-    bar.appendChild(lab); bar.appendChild(sel); host.appendChild(bar);
+    sel.addEventListener('change', function () { profSel = sel.value; if (profCmp === profSel) profCmp = null; renderProfiles(); });
+    bar.appendChild(lab); bar.appendChild(sel);
+    var lab2 = el('label', 'meta', 'Compare'), sel2 = el('select');
+    var none = el('option', '', 'Nobody'); none.value = ''; if (!profCmp) none.selected = true; sel2.appendChild(none);
+    names.forEach(function (n) { if (n === profSel) return; var o = el('option', '', n); o.value = n; if (n === profCmp) o.selected = true; sel2.appendChild(o); });
+    sel2.addEventListener('change', function () { profCmp = sel2.value || null; renderProfiles(); });
+    bar.appendChild(lab2); bar.appendChild(sel2);
+    if (profCmp) {
+      var tg = el('button', 'btn', profAll ? 'Hide others' : 'Show others');
+      tg.addEventListener('click', function () { profAll = !profAll; renderProfiles(); });
+      bar.appendChild(tg);
+    }
+    host.appendChild(bar);
+    function profLine(nm) {
+      var mm = by[nm], tt = mm.filter(function (x) { return x.r.r === 1; }), ww = 0, ll = 0, pp = 0, gg = 0, ff = 0, bb = 99;
+      mm.forEach(function (x) { ww += x.r.w; ll += x.r.l; pp += x.r.pf; gg += x.g; ff += x.r.r; bb = Math.min(bb, x.r.r); });
+      return nm + ': ' + mm.length + ' seasons, ' + tt.length + ' title' + (tt.length === 1 ? '' : 's') + (tt.length ? ' (' + tt.map(function (x) { return x.y; }).join(', ') + ')' : '') +
+        ', ' + ww + '-' + ll + ' regular season record (' + (100 * ww / (ww + ll)).toFixed(1) + '%), ' + f1(pp / gg) + ' points per game, average finish ' + f1(ff / mm.length) + ', best finish ' + bb + '.';
+    }
     var mine = by[profSel], t1 = mine.filter(function (x) { return x.r.r === 1; }), w = 0, l = 0, pf = 0, g = 0, fin = 0, best = 99;
     mine.forEach(function (x) { w += x.r.w; l += x.r.l; pf += x.r.pf; g += x.g; fin += x.r.r; best = Math.min(best, x.r.r); });
     var cap = el('p', 'cap keep', profSel + ': ' + mine.length + ' seasons, ' + t1.length + ' title' + (t1.length === 1 ? '' : 's') + (t1.length ? ' (' + t1.map(function (x) { return x.y; }).join(', ') + ')' : '') +
       ', ' + w + '-' + l + ' regular season record (' + (100 * w / (w + l)).toFixed(1) + '%), ' + f1(pf / g) + ' points per game, average finish ' + f1(fin / mine.length) + ', best finish ' + best + '.');
     host.appendChild(cap);
+    if (profCmp) host.appendChild(el('p', 'cap keep', profLine(profCmp)));
     var series = {};
     names.forEach(function (n) { series[n] = {}; by[n].forEach(function (x) { series[n][x.y] = x.r.r; }); });
     sec(host, 'Finish by season');
-    var cb = el('div', 'chartbox'); profChart(cb, years, series, profSel);
-    var lg = el('div', 'legend'); lg.appendChild(el('span', '', 'Gold is ' + profSel + '. Gray lines are everyone else. Up is better. The dashed line is the playoff cutoff.')); cb.appendChild(lg); host.appendChild(cb);
+    var cb = el('div', 'chartbox'); profChart(cb, years, series, profSel, profCmp, profAll);
+    var legendTxt = profCmp
+      ? 'Gold is ' + profSel + ', blue is ' + profCmp + '. ' + (profAll ? 'Gray lines are everyone else. ' : '') + 'Up is better. The dashed line is the playoff cutoff.'
+      : 'Gold is ' + profSel + '. Gray lines are everyone else. Up is better. The dashed line is the playoff cutoff.';
+    var lg = el('div', 'legend'); lg.appendChild(el('span', '', legendTxt)); cb.appendChild(lg); host.appendChild(cb);
     var d = getData();
     if (!d.sample && d.keys.length) {
       var rows = analyze(d), cur = null;
@@ -1725,7 +1752,7 @@
       }
     }
   }
-  var profSel = null;
+  var profSel = null, profCmp = null, profAll = false;
 
   function endp(t) { return /[.!?]$/.test(t) ? t : t + '.'; }
   var recapWk = null;
