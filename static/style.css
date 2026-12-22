@@ -390,6 +390,10 @@
   @media (max-width: 560px) { .blr { grid-template-columns: minmax(0, 9.4rem) minmax(0, 1fr) 2.9rem; gap: 8px; } .blr .nm small { display: none; } }
   .prizeitem { flex-wrap: wrap; overflow-wrap: anywhere; }
   .dot2 { fill: var(--muted); opacity: .5; }
+  .lk { cursor: pointer; outline: none; } .lk .hit { fill: transparent; } .lk .mk { fill: var(--muted); stroke: var(--bg); stroke-width: 2; }
+  .lk.pos .mk { fill: var(--pos); } .lk.neg .mk { fill: var(--neg); } .lk:hover .mk, .lk:focus-visible .mk { stroke: var(--ink); }
+  .lk-n { fill: var(--ink); font: 600 12px var(--f-body); pointer-events: none; } .lk-z { font-style: italic; }
+  .lk-even { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
   .nowd { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }

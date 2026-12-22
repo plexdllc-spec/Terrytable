@@ -651,6 +651,70 @@
         [mgrName(d, bb) + ' ' + G[a][bb].w + '-' + G[a][bb].l, 'l'], [mgrName(d, ww) + ' ' + G[a][ww].w + '-' + G[a][ww].l, 'l']];
     }));
   }
+  // Luck vs. skill: real wins against the wins these scores earn on average versus all 11 other teams each week.
+  function luckTone(v) { return v >= 0.25 ? 'pos' : (v <= -0.25 ? 'neg' : 'even'); }
+  function luckWord(v) { return v >= 0.25 ? 'lucky' : (v <= -0.25 ? 'unlucky' : 'about even'); }
+  function renderLuck(host, d) {
+    var rows = analyze(d);
+    var W = 400, H = 370, L = 34, R = 12, T = 14, B = 42, pw = W - L - R, ph = H - T - B, all = [];
+    rows.forEach(function (r) { all.push(r.exp, r.actual); });
+    var lo = Math.max(0, Math.floor(Math.min.apply(null, all)) - 1), hi = Math.min(d.keys.length, Math.ceil(Math.max.apply(null, all)) + 1);
+    var x = function (v) { return L + pw * (v - lo) / (hi - lo); }, y = function (v) { return T + ph * (1 - (v - lo) / (hi - lo)); };
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': 'Real wins against deserved wins for every manager' });
+    for (var tv = lo; tv <= hi; tv += (hi - lo > 8 ? 2 : 1)) {
+      svg.appendChild(sv('line', { x1: L, x2: W - R, y1: y(tv), y2: y(tv), 'class': 'grid' }));
+      svg.appendChild(sv('text', { x: L - 6, y: y(tv) + 4, 'text-anchor': 'end', 'class': 'ax' }, String(tv)));
+      svg.appendChild(sv('text', { x: x(tv), y: H - B + 17, 'text-anchor': 'middle', 'class': 'ax' }, String(tv)));
+    }
+    svg.appendChild(sv('line', { x1: x(lo), y1: y(lo), x2: x(hi), y2: y(hi), 'class': 'lk-even' }));
+    svg.appendChild(sv('text', { x: L + pw / 2, y: H - 5, 'text-anchor': 'middle', 'class': 'ax' }, 'Wins their scores deserved'));
+    svg.appendChild(sv('text', { x: L + 8, y: T + 14, 'class': 'ax lk-z' }, 'Lucky: more wins than deserved'));
+    svg.appendChild(sv('text', { x: W - R - 6, y: H - B - 10, 'text-anchor': 'end', 'class': 'ax lk-z' }, 'Unlucky: fewer wins than deserved'));
+    // Teams whose dots would overlap sit side by side, in order, and share one label.
+    var list = [], boxes = [], dots = [];
+    rows.slice().sort(function (a, b) { return (a.actual - b.actual) || (a.exp - b.exp); }).forEach(function (r) {
+      var g = list[list.length - 1], q = g && g[g.length - 1];
+      if (q && q.actual === r.actual && x(r.exp) - x(q.exp) < 12) g.push(r); else list.push([r]);
+    });
+    list.forEach(function (g) {
+      g.half = (g.length - 1) * 6 + 7; g.cx = x(mean(g.map(function (r) { return r.exp; }))); g.cy = y(g[0].actual);
+      boxes.push([g.cx - g.half, g.cy - 7, g.cx + g.half, g.cy + 7]);
+    });
+    list.forEach(function (g) {
+      g.forEach(function (r, j) {
+        var tip = mgrName(d, r.i) + ' (' + r.team + '): ' + half(r.actual) + ' real wins, ' + f1(r.exp) + ' deserved, ' + luckWord(r.luck);
+        var b = sv('g', { 'class': 'lk ' + luckTone(r.luck), tabindex: '0', role: 'button', 'aria-label': tip }), cx = g.cx + (j - (g.length - 1) / 2) * 12;
+        b.appendChild(sv('title', {}, tip));
+        b.appendChild(sv('circle', { cx: cx, cy: g.cy, r: 15, 'class': 'hit' }));
+        b.appendChild(sv('circle', { cx: cx, cy: g.cy, r: 6, 'class': 'mk' }));
+        b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTeam(r.i); } });
+        svg.appendChild(b); dots.push([cx, g.cy, r.i]);
+      });
+      var name = g.map(function (r) { return mgrName(d, r.i); }).join(' + '), w = name.length * 7 + 2, best = null;
+      [[g.half + 3, 4, 'start'], [-g.half - 3, 4, 'end'], [0, -11, 'middle'], [0, 20, 'middle'], [g.half, -9, 'start'], [-g.half, -9, 'end'], [g.half, 17, 'start'], [-g.half, 17, 'end']].forEach(function (o) {
+        var tx = g.cx + o[0], ty = g.cy + o[1], x0 = o[2] === 'start' ? tx : (o[2] === 'end' ? tx - w : tx - w / 2);
+        var bx = [x0, ty - 10, x0 + w, ty + 3], bad = bx[0] < L || bx[2] > W ? 5000 : 0;
+        boxes.forEach(function (q) { bad += Math.max(0, Math.min(bx[2], q[2]) - Math.max(bx[0], q[0])) * Math.max(0, Math.min(bx[3], q[3]) - Math.max(bx[1], q[1])); });
+        if (!best || bad < best.bad) best = { bad: bad, bx: bx, x: tx, y: ty, a: o[2] };
+      });
+      boxes.push(best.bx);
+      svg.appendChild(sv('text', { x: best.x, y: best.y, 'text-anchor': best.a, 'class': 'lk-n' }, name));
+    });
+    // Close dots overlap, so a tap opens the nearest one.
+    svg.addEventListener('click', function (e) {
+      var q = svg.getBoundingClientRect(), k = W / q.width, px = (e.clientX - q.left) * k, py = (e.clientY - q.top) * k, best = null;
+      dots.forEach(function (o) { var g2 = (o[0] - px) * (o[0] - px) + (o[1] - py) * (o[1] - py); if (g2 < 480 && (!best || g2 < best[0])) best = [g2, o[2]]; });
+      if (best) openTeam(best[1]);
+    });
+    var cb = el('div', 'chartbox'); cb.appendChild(el('div', 'meta keep', 'Real wins')); cb.appendChild(svg); host.appendChild(cb);
+    host.appendChild(el('p', 'cap keep', 'Above the dashed line, the schedule helped you. Below it, the schedule hurt you. Tap a dot for that team.'));
+    sec(host, 'Wins gained or lost to luck');
+    barList(host, rows.slice().sort(function (a, b) { return b.luck - a.luck; }).map(function (r) {
+      var t = luckTone(r.luck);
+      return { t: r.team, ti: r.i, v: r.luck, txt: signed(r.luck, f1).replace(/^[+-]0\.0$/, '0.0'), cls: t === 'even' ? '' : t, sub: half(r.actual) + ' real wins, ' + f1(r.exp) + ' deserved' };
+    }), { div: true });
+    host.appendChild(el('p', 'cap keep', 'Deserved wins means: if you played all 11 other teams every week, how many games you would win on average.'));
+  }
   function renderEffort(host, d) {
     var S = seasonGames(d), K = d.keys.length, rows = d.rows;
     if (K < 2) { host.appendChild(el('p', 'cap', 'Needs at least two weeks.')); return; }
@@ -707,10 +771,11 @@
   }
   function renderWhatif() {
     var d = getData();
-    ['x-swap', 'x-effort', 'x-beat', 'x-super'].forEach(function (id) { $(id).textContent = ''; });
+    ['x-swap', 'x-luck', 'x-effort', 'x-beat', 'x-super'].forEach(function (id) { $(id).textContent = ''; });
     if (d.sample || !d.keys.length) { $('x-swap').appendChild(el('p', 'cap', 'These appear once real weeks are loaded.')); return; }
     $('wmeta').textContent = 'This season through week ' + d.keys[d.keys.length - 1] + '.';
     renderSwap($('x-swap'), d);
+    renderLuck($('x-luck'), d);
     renderEffort($('x-effort'), d);
     renderBeatProj($('x-beat'));
     renderSuper($('x-super'), d);
