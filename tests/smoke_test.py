@@ -73,6 +73,30 @@ def main():
         if view != "Manager duel":
             failures.append(f"All-time duel button opened '{view}'")
 
+        # My season, luck chart and awards render; main navigation fits a phone, with bigger text too.
+        page.evaluate("document.getElementById('g-standings').click(); document.getElementById('tab-table').click()")
+        page.wait_for_timeout(400)
+        page.select_option("#mysel", "3")
+        page.wait_for_timeout(1200)
+        if page.eval_on_selector_all(".mine .tile", "e => e.length") != 4:
+            failures.append("My season card did not render")
+        for big in (False, True):
+            if big:
+                page.evaluate("document.getElementById('big').click()")
+                page.wait_for_timeout(200)
+            cut = page.evaluate("() => [...document.querySelectorAll('nav button')].filter(e => e.offsetWidth && e.getBoundingClientRect().right > innerWidth).length")
+            wide = page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+            if cut or wide > 0:
+                failures.append(f"phone layout (bigger text {big}): {cut} nav buttons cut off, page {wide}px too wide")
+        page.evaluate("document.getElementById('tab-whatif').click()")
+        page.wait_for_timeout(400)
+        for sel, want in (("#x-luck .lk", 12), ("#x-luck .blr", 12)):
+            got = page.eval_on_selector_all(sel, "e => e.length")
+            if got != want:
+                failures.append(f"{sel}: {got}, expected {want}")
+        if not page.eval_on_selector_all("#x-awards .prizeitem", "e => e.length"):
+            failures.append("Season awards are empty")
+
         browser.close()
 
     if errors:

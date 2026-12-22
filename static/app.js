@@ -295,7 +295,7 @@
     var open = [];
     var allDone = counted(state.weeks);
     for (var w = 1; w <= WEEKS; w++) if (!allDone[w] && state.weeks[w] && !d.sample) open.push(w);
-    $('tmeta').textContent = (d.sample ? 'Weeks shown: ' + keys.join(', ') + ' (example)' : 'Weeks counted: ' + keys.join(', ')) +
+    $('tmeta').textContent = (d.sample ? 'Weeks shown: ' + keys.join(', ') + ' (example)' : (keys.length > 3 && keys[keys.length - 1] - keys[0] === keys.length - 1 ? 'Weeks counted: ' + keys[0] + ' to ' + keys[keys.length - 1] : 'Weeks counted: ' + keys.join(', '))) +
       (open.length && !upTo ? '. Not counted yet: ' + open.join(', ') + '.' : '');
     $('replay').hidden = replaying ? false : (d.keys.length < 2 || d.sample);
 
@@ -407,14 +407,18 @@
     tier('First-round bye', 'p-bye', rows.slice(0, 2), function (r, i) { return plate(r, 'p-bye', d, i, gapText(r, r7, true), 'League pts'); });
     tier('In the playoffs', 'p-in', rows.slice(2, 6), function (r, i) { return plate(r, 'p-in', d, i, gapText(r, r7, true), 'League pts'); });
     box.appendChild(el('div', 'cutline', 'Playoff cutoff'));
+    if (seasonOver(d)) tier('Missed the playoffs', 'p-out', rows.slice(6), function (r, i) { return plate(r, 'p-out', d, i, gapText(r, r6, false), 'League pts'); });
+    else {
     tier('On the bubble', 'p-bub', rows.slice(6, 8), function (r, i) { return plate(r, 'p-bub', d, i, gapText(r, r6, false), 'League pts'); });
     tier('Outside', 'p-out', rows.slice(8), function (r, i) { return plate(r, 'p-out', d, i, gapText(r, r6, false), 'League pts'); });
+    }
     if (!d.sample && d.keys.length) renderBracket(box, d);
   }
-  // If the season ended today: byes and first-round games, with this season's meeting if there was one.
+  function seasonOver(d) { return !d.sample && d.keys.length >= WEEKS; }
+  // Playoff bracket (or, midseason, if the season ended today): byes and first-round games, with this season's meeting if there was one.
   function renderBracket(box, d) {
     var rows = d.rows, wrap = el('div', 'tier brk');
-    wrap.appendChild(el('h3', 'tier-h', 'If the season ended today'));
+    wrap.appendChild(el('h3', 'tier-h', seasonOver(d) ? 'Playoff bracket: first round' : 'If the season ended today'));
     function met(a, b) {
       var out = [];
       d.keys.forEach(function (n) {
@@ -437,7 +441,7 @@
       g.appendChild(c);
     });
     wrap.appendChild(g);
-    wrap.appendChild(el('p', 'meta keep', 'Byes: #1 ' + rows[0].team + ' and #2 ' + rows[1].team + '. They meet the first-round winners in the semifinals.'));
+    wrap.appendChild(el('p', 'meta keep', 'Byes: #1 ' + rows[0].team + ' and #2 ' + rows[1].team + '. They meet the first-round winners in the semifinals.' + (seasonOver(d) ? ' Playoff results are not on the site yet.' : '')));
     box.appendChild(wrap);
   }
 
@@ -487,7 +491,7 @@
     var o = null; try { o = getOutlook(x); } catch (e) { o = null; }
     if (!o || !o.sim) { host.appendChild(el('p', 'cap', 'Odds are not available yet.')); return; }
     var s = o.sim, wk = s.start, d = x.d, N2 = s.N;
-    if (wk > WEEKS) { host.appendChild(el('p', 'cap', 'The regular season is complete.')); return; }
+    if (wk > WEEKS) { renderBracket(host, d); return; }
     var games = fullSched()[String(wk)];
     if (!games || !games.length) { host.appendChild(el('p', 'cap', 'The Week ' + wk + ' schedule is not loaded yet.')); return; }
     var byI = {}; d.rows.forEach(function (r) { byI[r.i] = r; });
@@ -759,7 +763,7 @@
     }
     function list(r) { return r.map(function (q) { return q.team; }).join(' and '); }
     var out = [];
-    function add(name, why, win, txt) { if (win.length && win.length <= 3) out.push({ name: name, why: why, who: list(win), txt: txt(win[0]) }); }
+    function add(name, why, win, txt) { if (win.length && win.length <= 3) out.push({ name: name, why: why, who: list(win), ids: win.map(function (r) { return r.i; }), txt: txt(win[0]) }); }
     var some = function (key) { return rows.some(function (r) { return r.aw[key] > 0; }); };
     if (some('hb')) add('Heartbreak', 'Most losses by under 5 points', top(function (r) { return r.aw.hb; }), function (r) { return r.aw.hb + (r.aw.hb === 1 ? ' loss' : ' losses'); });
     if (some('cw')) add('Ice Veins', 'Best record in games decided by under 10', top(function (r) { return r.aw.cw - r.aw.cl + r.aw.cw / 100; }), function (r) { return r.aw.cw + '-' + r.aw.cl; });
@@ -772,6 +776,17 @@
     if (rows.some(function (r) { return r.luck < -0.05; })) add('Schedule Victim', 'Most wins lost to a rough schedule', top(function (r) { return -r.luck; }), function (r) { return signed(r.luck, f1) + ' wins'; });
     return out;
   }
+  // Open the phone's share sheet, or copy the text where there is none.
+  function shareBtn(b, getText) {
+    var label = b.textContent;
+    function said(t) { b.textContent = t; setTimeout(function () { b.textContent = label; }, 2000); }
+    b.addEventListener('click', function () {
+      var text = getText() + '\n' + location.origin;
+      if (navigator.share) navigator.share({ text: text }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { said('Copied. Paste it in the chat.'); }, function () { said('Copy did not work'); });
+      else said('Sharing is not available here');
+    });
+  }
   function renderAwards(host, d) {
     var aw = seasonAwards(d), box = el('div', 'matchups aw');
     aw.forEach(function (a) {
@@ -782,13 +797,7 @@
     host.appendChild(box);
     host.appendChild(el('p', 'cap keep', 'Regular season through week ' + d.keys[d.keys.length - 1] + '. Ties share the award.'));
     var b = el('button', 'btn', 'Send to the group chat'); b.type = 'button'; b.style.marginTop = '10px';
-    b.addEventListener('click', function () {
-      var text = "Terry's Table season awards\n" + aw.map(function (a) { return a.name + ': ' + a.who + ' (' + a.txt + ')'; }).join('\n') + '\n' + location.origin;
-      function said(t) { b.textContent = t; setTimeout(function () { b.textContent = 'Send to the group chat'; }, 2000); }
-      if (navigator.share) navigator.share({ text: text }).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { said('Copied. Paste it in the chat.'); }, function () { said('Copy did not work'); });
-      else said('Sharing is not available here');
-    });
+    shareBtn(b, function () { return "Terry's Table season awards\n" + aw.map(function (a) { return a.name + ': ' + a.who + ' (' + a.txt + ')'; }).join('\n'); });
     host.appendChild(b);
   }
   function renderSuper(host, d) {
@@ -980,6 +989,94 @@
       items.push(['Unlucky loss', d.teams[unl.l] + ' lost to ' + d.teams[unl.w], f2(unl.ls)]);
     }
     return items;
+  }
+  // My season: each visitor picks a team once and this browser remembers it.
+  var mine = null, mineOpen = false;
+  try { mine = localStorage.getItem('terry-team'); } catch (e) {}
+  // Past seasons for one manager, from final standings.
+  function careerOf(g) {
+    var c = { n: 0, t: 0, po: 0, w: 0, l: 0, best: 99, yrs: [] };
+    if (!HIST || !g || isFormer(g)) return c;
+    histYears().forEach(function (y) {
+      HIST[y].forEach(function (q) {
+        if (q.mgr !== g) return;
+        c.n++; c.w += q.w; c.l += q.l; c.best = Math.min(c.best, q.r);
+        if (q.r === 1) { c.t++; c.yrs.push(y); } if (q.r <= 6) c.po++;
+      });
+    });
+    return c;
+  }
+  // How often each current manager outscored this one in the same week, since weekly scores began.
+  function rivalsOf(g) {
+    var X = hwAll(), by = {};
+    Object.keys(X).forEach(function (y) {
+      var me = X[y][g]; if (!me) return;
+      Object.keys(X[y]).forEach(function (o) {
+        if (o === g || o === '(hidden)' || isFormer(o)) return;
+        X[y][o].p.forEach(function (v, k) {
+          var a = num(me.p[k]), b = num(v); if (a === null || b === null) return;
+          var c = by[o] || (by[o] = { n: o, up: 0, down: 0, g: 0 });
+          c.g++; if (b > a) c.up++; else if (b < a) c.down++;
+        });
+      });
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).filter(function (c) { return c.g >= 14; });
+  }
+  function renderMine() {
+    var host = $('x-mine'), d = getData(), had = document.activeElement && document.activeElement.id === 'mysel'; host.textContent = '';
+    if (d.sample) return;
+    var row = el('div', 'pick'), lb = el('label', 'meta', 'Your team'), sel = el('select');
+    sel.id = 'mysel'; lb.htmlFor = 'mysel';
+    var none = el('option', '', 'Pick your team'); none.value = ''; sel.appendChild(none);
+    d.teams.forEach(function (t, i) { var o = el('option', '', t); o.value = String(i); if (String(i) === mine) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener('change', function () { mine = sel.value; mineOpen = true; try { localStorage.setItem('terry-team', mine); } catch (e) {} renderMine(); });
+    row.appendChild(lb); row.appendChild(sel); host.appendChild(row);
+    if (had) sel.focus();
+    var r = analyze(d).filter(function (q) { return String(q.i) === mine; })[0];
+    if (!r) return;
+    if (!HIST || !HW) { loadHist(function () { loadHW(function () { if (tab === 'table' && !replaying) renderMine(); }); }); }
+    var opp = seasonGames(d).opp, said = [], win = null, loss = null, hi = null, box = el('div', 'mine');
+    d.keys.forEach(function (n) {
+      var g = r.wk[n], mg = g.pts - g.opp, o = { n: n, mg: mg, o: d.teams[opp[n][r.i]], pts: g.pts };
+      if (mg > 0 && (!win || mg > win.mg)) win = o;
+      if (mg < 0 && (!loss || mg > loss.mg)) loss = o;
+      if (!hi || g.pts > hi.pts) hi = o;
+    });
+    var tiles = el('div', 'tiles');
+    [[ordn(r.rank), 'Place'], [r.w + '-' + r.l + (r.t ? '-' + r.t : ''), 'Record'], [String(r.lp), 'League pts'], [f1(r.avg), 'Avg score']].forEach(function (z) {
+      var t = el('div', 'tile'); t.appendChild(el('b', '', z[0])); t.appendChild(el('span', '', z[1])); tiles.appendChild(t);
+    });
+    box.appendChild(tiles);
+    var facts = el('ul', 'mine-f'), more = el('details', 'mine-d');
+    more.open = mineOpen; more.appendChild(el('summary', '', 'My season story'));
+    more.addEventListener('toggle', function () { mineOpen = more.open; });
+    function fact(k, v) { var li = el('li'); li.appendChild(el('b', '', k)); li.appendChild(el('span', '', v)); facts.appendChild(li); said.push(k + ': ' + v); }
+    fact('Best week', 'Week ' + hi.n + ', ' + f2(hi.pts) + ' points');
+    if (win) fact('Biggest win', 'Week ' + win.n + ' over ' + win.o + ', by ' + f2(win.mg));
+    if (loss) fact('Closest loss', 'Week ' + loss.n + ' to ' + loss.o + ', by ' + f2(-loss.mg));
+    var lk = Math.abs(r.luck) < 0.25 ? 'About even. You won what your scores deserved.' : 'The schedule ' + (r.luck > 0 ? 'gave you' : 'cost you') + ' about ' + f1(Math.abs(r.luck)) + ' of a win';
+    if (Math.abs(r.luck) >= 0.95) lk = 'The schedule ' + (r.luck > 0 ? 'gave you' : 'cost you') + ' about ' + (Math.abs(r.luck) < 1.05 ? '1 win' : f1(Math.abs(r.luck)) + ' wins');
+    fact('Luck', lk);
+    var aw = seasonAwards(d).filter(function (a) { return a.ids.indexOf(r.i) >= 0; }).map(function (a) { return a.name; });
+    if (aw.length) fact('Awards', aw.join(', '));
+    var tw = d.keys.filter(function (n) { return r.wk[n].top; });
+    if (tw.length) fact('Top scorer', (tw.length === 1 ? 'Week ' : 'Weeks ') + tw.join(', '));
+    var g = MGR26[r.team];
+    if (HIST && HW && g) {
+      var c = careerOf(g), rv = rivalsOf(g);
+      if (rv.length) {
+        var bad = rv.slice().sort(function (a, b) { return b.up / b.g - a.up / a.g; })[0], good = rv.slice().sort(function (a, b) { return b.down / b.g - a.down / a.g; })[0];
+        fact('Nemesis', bad.up <= bad.down ? 'Nobody. No manager outscores you more often than not since 2021' : bad.n + ' outscored you in ' + bad.up + ' of ' + bad.g + ' weeks since 2021');
+        fact('Easy prey', good.down <= good.up ? 'Nobody. You do not outscore any manager more often than not since 2021' : 'You outscored ' + good.n + ' in ' + good.down + ' of ' + good.g + ' weeks since 2021');
+      }
+      if (c.n) fact('Career', (c.t ? c.t + (c.t === 1 ? ' title (' : ' titles (') + c.yrs.join(', ') + ')' : 'No titles yet, best finish ' + ordn(c.best)) + ', ' + c.po + ' playoff trip' + (c.po === 1 ? '' : 's') + ' in ' + c.n + ' seasons');
+    }
+    more.appendChild(facts); box.appendChild(more);
+    var b = el('button', 'btn', 'Full team card'); b.type = 'button'; b.addEventListener('click', function () { openTeam(r.i); });
+    var s2 = el('button', 'btn', 'Send to the group chat'); s2.type = 'button';
+    shareBtn(s2, function () { return r.team + ': ' + ordn(r.rank) + ' place, ' + r.w + '-' + r.l + (r.t ? '-' + r.t : '') + '\n' + said.join('\n'); });
+    var bt = el('div', 'mine-b'); bt.appendChild(b); bt.appendChild(s2);
+    more.appendChild(bt); host.appendChild(box);
   }
   function renderHighlights() {
     var host = $('x-highlights'), x = luReady(host); if (!x) return;
@@ -2283,7 +2380,7 @@
 
   // ---- Tabs, view mode, status ----
   var RENDER = {
-    table: function () { renderTable(); renderHighlights(); },
+    table: function () { renderMine(); renderTable(); renderHighlights(); },
     races: renderRaces,
     playoffs: function () { renderPlayoffs(); renderPower(); },
     whatif: renderWhatif,
@@ -2657,6 +2754,15 @@
     $('mv').textContent = on ? 'Desktop view' : 'Mobile view';
     if (remember) { try { localStorage.setItem('terry-mv', on ? '1' : '0'); } catch (e) {} }
   }
+  // Bigger text for readers who want it, remembered on this device.
+  function setBig(on, remember) {
+    document.documentElement.classList.toggle('big', on);
+    $('big').setAttribute('aria-pressed', String(on));
+    $('big').textContent = on ? 'Normal text' : 'Bigger text';
+    if (remember) { try { localStorage.setItem('terry-big', on ? '1' : '0'); } catch (e) {} }
+  }
+  $('big').addEventListener('click', function () { setBig(!document.documentElement.classList.contains('big'), true); });
+  try { if (localStorage.getItem('terry-big') === '1') setBig(true); } catch (e) {}
   $('mv').addEventListener('click', function () { setMobile(!$('page').classList.contains('mv'), true); });
   var pref = null;
   try { pref = localStorage.getItem('terry-mv'); } catch (e) {}

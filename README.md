@@ -21,6 +21,12 @@ Weekly update (scores are hand-entered from Yahoo screenshots)
 4. Run python3 tools/check_data.py. It checks that starters add up to each score, every week covers all 12 teams, the schedule is complete, and the clinch flags are current.
 5. Start the site locally (PORT=8099 python3 app.py) and run python3 tests/smoke_test.py, then push. Render deploys main automatically.
 
+Playoffs
+- After week 14 the Playoffs tab and Up next show the first-round bracket. Playoff scores have no place in scores.json yet.
+
+Saved on each visitor's own device
+- Their team (My season), bigger text, and mobile or desktop view. Nothing is sent to the server.
+
 Assets
 - static/og.png is the link-preview image for group chats. static/icon*.png, icon.svg and manifest.json give the home-screen icon.
 
