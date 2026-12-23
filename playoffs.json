@@ -53,5 +53,32 @@
         }
       ]
     }
+  },
+  "next": {
+    "week": 16,
+    "round": "semifinal",
+    "note": "Seeds from regular-season standings. Top seed plays the lowest surviving seed in each bracket.",
+    "matchups": [
+      {
+        "bracket": "championship",
+        "a": 1,
+        "b": 5
+      },
+      {
+        "bracket": "championship",
+        "a": 2,
+        "b": 3
+      },
+      {
+        "bracket": "consolation",
+        "a": 4,
+        "b": 10
+      },
+      {
+        "bracket": "consolation",
+        "a": 8,
+        "b": 6
+      }
+    ]
   }
 }

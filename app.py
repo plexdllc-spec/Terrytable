@@ -251,6 +251,18 @@ def api_clinch():
     return jsonify({})
 
 
+PLAYOFFS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "playoffs.json")
+
+
+@app.route("/api/playoffs")
+def api_playoffs():
+    # Playoff games and the next round's matchups, kept apart from regular-season scores.
+    if os.path.exists(PLAYOFFS_FILE):
+        with open(PLAYOFFS_FILE, encoding="utf-8") as f:
+            return jsonify(json.load(f))
+    return jsonify({})
+
+
 @app.route("/login")
 def login():
     key = request.args.get("key", "")

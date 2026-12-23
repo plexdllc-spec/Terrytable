@@ -441,8 +441,49 @@
       g.appendChild(c);
     });
     wrap.appendChild(g);
-    wrap.appendChild(el('p', 'meta keep', 'Byes: #1 ' + rows[0].team + ' and #2 ' + rows[1].team + '. They meet the first-round winners in the semifinals.' + (seasonOver(d) ? ' Playoff results are not on the site yet.' : '')));
+    wrap.appendChild(el('p', 'meta keep', 'Byes: #1 ' + rows[0].team + ' and #2 ' + rows[1].team + '. They meet the first-round winners in the semifinals.'));
     box.appendChild(wrap);
+    if (seasonOver(d)) fetch('/api/playoffs').then(function (r) { return r.ok ? r.json() : null; }).then(function (po) {
+      if (po && po.weeks) renderPlayoffResults(wrap, d, po);
+    }).catch(function () {});
+  }
+  function renderPlayoffResults(wrap, d, po) {
+    var byIdx = {};
+    d.rows.forEach(function (r) { byIdx[r.i] = r; });
+    function label(i) { var r = byIdx[i]; return r ? '#' + r.rank + ' ' + r.team : 'Team ' + i; }
+    function bname(b) { return b === 'championship' ? 'Championship' : 'Consolation'; }
+    var sec = el('div', 'po-sec');
+    sec.appendChild(el('h3', 'tier-h', 'Playoff results'));
+    Object.keys(po.weeks).sort(function (x, y) { return +x - +y; }).forEach(function (w) {
+      var wk = po.weeks[w];
+      sec.appendChild(el('h4', 'po-h', 'Week ' + w + ' ' + (wk.round || 'playoffs')));
+      var g = el('div', 'brk-g');
+      wk.games.forEach(function (m) {
+        var sa = num(m.as), sb = num(m.bs), aw = sa > sb;
+        var c = el('div', 'brk-m');
+        c.appendChild(el('div', 'brk-v', bname(m.bracket)));
+        c.appendChild(el('div', 'brk-t', label(aw ? m.a : m.b)));
+        c.appendChild(el('div', 'brk-h', 'won ' + f2(Math.max(sa, sb)) + ' to ' + f2(Math.min(sa, sb)) + ' over ' + label(aw ? m.b : m.a)));
+        g.appendChild(c);
+      });
+      sec.appendChild(g);
+      if (wk.byes && wk.byes.length) sec.appendChild(el('p', 'meta keep', 'Byes: ' + wk.byes.map(function (b) { return bname(b.bracket) + ' ' + label(b.team); }).join('; ') + '.'));
+    });
+    if (po.next) {
+      sec.appendChild(el('h4', 'po-h', 'Week ' + po.next.week + ' ' + po.next.round + 's'));
+      var ng = el('div', 'brk-g');
+      po.next.matchups.forEach(function (m) {
+        var c = el('div', 'brk-m');
+        c.appendChild(el('div', 'brk-v', bname(m.bracket)));
+        c.appendChild(el('div', 'brk-t', label(m.a)));
+        c.appendChild(el('div', 'brk-v', 'vs'));
+        c.appendChild(el('div', 'brk-t', label(m.b)));
+        ng.appendChild(c);
+      });
+      sec.appendChild(ng);
+      if (po.next.note) sec.appendChild(el('p', 'meta keep', po.next.note));
+    }
+    wrap.appendChild(sec);
   }
 
   // ---- Matchup scorebugs ----
