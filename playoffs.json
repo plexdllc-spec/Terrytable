@@ -57,7 +57,7 @@
   "next": {
     "week": 16,
     "round": "semifinal",
-    "note": "Seeds from regular-season standings. Top seed plays the lowest surviving seed in each bracket.",
+    "note": "Matchups are from Yahoo. The # is each team's rank in this site's standings, which can differ from Yahoo's seeding.",
     "matchups": [
       {
         "bracket": "championship",
