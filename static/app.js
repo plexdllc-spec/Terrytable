@@ -397,7 +397,13 @@
     var d = getData(), rows = d.rows, box = $('picture');
     $('pmeta').textContent = (d.sample ? 'Example data. ' : '') + 'After week ' + d.keys[d.keys.length - 1] + '. Ties on League Points are broken by Fantasy Points.';
     box.textContent = '';
-    var r6 = rows[5], r7 = rows[6], k = 0;
+    var r6 = rows[5], r7 = rows[6], k = 0, live = poReady(d);
+    if (live) {
+      $('pmeta').textContent = 'Playoffs through week ' + poWeeks().pop() + '. # is the regular-season rank.';
+      renderPoTable(box, d); renderPoNext(box, d); renderPoResults(box, d);
+      box.appendChild(el('h3', 'po-big', 'Regular season final standings'));
+      box.appendChild(el('p', 'meta keep', 'Ties on League Points are broken by Fantasy Points.'));
+    }
     function tier(title, cls, list, fn) {
       var wrap = el('div', 'tier'); wrap.appendChild(el('h3', 'tier-h', title));
       var g = el('div', 'plates');
@@ -412,7 +418,7 @@
     tier('On the bubble', 'p-bub', rows.slice(6, 8), function (r, i) { return plate(r, 'p-bub', d, i, gapText(r, r6, false), 'League pts'); });
     tier('Outside', 'p-out', rows.slice(8), function (r, i) { return plate(r, 'p-out', d, i, gapText(r, r6, false), 'League pts'); });
     }
-    if (!d.sample && d.keys.length) renderBracket(box, d);
+    if (!live && !d.sample && d.keys.length) renderBracket(box, d);
   }
   function seasonOver(d) { return !d.sample && d.keys.length >= WEEKS; }
   // Playoff bracket (or, midseason, if the season ended today): byes and first-round games, with this season's meeting if there was one.
@@ -443,47 +449,80 @@
     wrap.appendChild(g);
     wrap.appendChild(el('p', 'meta keep', 'Byes: #1 ' + rows[0].team + ' and #2 ' + rows[1].team + '. They meet the first-round winners in the semifinals.'));
     box.appendChild(wrap);
-    if (seasonOver(d)) fetch('/api/playoffs').then(function (r) { return r.ok ? r.json() : null; }).then(function (po) {
-      if (po && po.weeks) renderPlayoffResults(wrap, d, po);
-    }).catch(function () {});
   }
-  function renderPlayoffResults(wrap, d, po) {
-    var byIdx = {};
-    d.rows.forEach(function (r) { byIdx[r.i] = r; });
-    function label(i) { var r = byIdx[i]; return r ? '#' + r.rank + ' ' + r.team : 'Team ' + i; }
-    function bname(b) { return b === 'championship' ? 'Championship' : 'Consolation'; }
-    var sec = el('div', 'po-sec');
-    sec.appendChild(el('h3', 'tier-h', 'Playoff results'));
-    Object.keys(po.weeks).sort(function (x, y) { return +x - +y; }).forEach(function (w) {
-      var wk = po.weeks[w];
-      sec.appendChild(el('h4', 'po-h', 'Week ' + w + ' ' + (wk.round || 'playoffs')));
-      var g = el('div', 'brk-g');
+
+  // ---- Playoffs under way: status table, next games, results (from /api/playoffs) ----
+  function poReady(d) { return !!PO && seasonOver(d); }
+  function poWeeks() { return Object.keys(PO.weeks).sort(function (x, y) { return +x - +y; }); }
+  function poName(b) { return b === 'championship' ? 'Championship' : 'Consolation'; }
+  function poLabel(d, i) { var r = d.rows.filter(function (x) { return x.i === i; })[0]; return r ? '#' + r.rank + ' ' + r.team : 'Team ' + i; }
+  // Per team: bracket, the week it was knocked out (its first loss), next opponent, champion flag.
+  function poStatus() {
+    var st = {};
+    function t(i, b) { return st[i] || (st[i] = { bracket: b, out: null, opp: null, champ: false }); }
+    poWeeks().forEach(function (w) {
+      var wk = PO.weeks[w];
+      (wk.byes || []).forEach(function (b) { t(b.team, b.bracket); });
       wk.games.forEach(function (m) {
-        var sa = num(m.as), sb = num(m.bs), aw = sa > sb;
-        var c = el('div', 'brk-m');
-        c.appendChild(el('div', 'brk-v', bname(m.bracket)));
-        c.appendChild(el('div', 'brk-t', label(aw ? m.a : m.b)));
-        c.appendChild(el('div', 'brk-h', 'won ' + f2(Math.max(sa, sb)) + ' to ' + f2(Math.min(sa, sb)) + ' over ' + label(aw ? m.b : m.a)));
+        var aw = num(m.as) > num(m.bs), W = t(aw ? m.a : m.b, m.bracket), L = t(aw ? m.b : m.a, m.bracket);
+        if (!L.out) L.out = w;
+        if (/^(final|championship)$/.test(wk.round || '') && !W.out) W.champ = true;
+      });
+    });
+    if (PO.next) PO.next.matchups.forEach(function (m) { t(m.a, m.bracket).opp = m.b; t(m.b, m.bracket).opp = m.a; });
+    return st;
+  }
+  function renderPoTable(box, d) {
+    var st = poStatus(), sec = el('div', 'po-sec');
+    ['championship', 'consolation'].forEach(function (b) {
+      sec.appendChild(el('h3', 'tier-h', poName(b) + ' bracket'));
+      var g = el('div', 'po-t');
+      d.rows.filter(function (r) { return st[r.i] && st[r.i].bracket === b; })
+        .sort(function (x, y) { return (st[x.i].out ? 1 : 0) - (st[y.i].out ? 1 : 0) || x.rank - y.rank; })
+        .forEach(function (r) {
+          var s = st[r.i], row = el('div', 'po-r' + (s.out ? ' out' : '')); row.setAttribute('data-ti', String(r.i));
+          row.appendChild(el('span', 'po-n', '#' + r.rank));
+          var mid = el('div', ''); mid.appendChild(el('div', 'po-tm', r.team));
+          mid.appendChild(el('div', 'po-s', s.out ? 'Lost in week ' + s.out : s.opp !== null ? 'Next: ' + poLabel(d, s.opp) : s.champ ? 'Won the bracket' : 'Waiting for the next round'));
+          row.appendChild(mid);
+          row.appendChild(el('span', 'cbadge ' + (s.out ? 'out' : 'in'), s.out ? 'Eliminated' : s.champ ? 'Winner' : 'Still in'));
+          g.appendChild(row);
+        });
+      sec.appendChild(g);
+    });
+    box.appendChild(sec);
+  }
+  function renderPoNext(box, d) {
+    if (!PO.next) return;
+    var sec = el('div', 'po-sec'), g = el('div', 'brk-g');
+    sec.appendChild(el('h3', 'tier-h', 'Up next: week ' + PO.next.week + ' ' + PO.next.round + 's'));
+    PO.next.matchups.forEach(function (m) {
+      var c = el('div', 'brk-m');
+      c.appendChild(el('div', 'brk-v', poName(m.bracket)));
+      c.appendChild(el('div', 'brk-t', poLabel(d, m.a)));
+      c.appendChild(el('div', 'brk-v', 'vs'));
+      c.appendChild(el('div', 'brk-t', poLabel(d, m.b)));
+      g.appendChild(c);
+    });
+    sec.appendChild(g);
+    if (PO.next.note) sec.appendChild(el('p', 'meta keep', PO.next.note));
+    box.appendChild(sec);
+  }
+  function renderPoResults(box, d) {
+    poWeeks().reverse().forEach(function (w) {
+      var wk = PO.weeks[w], sec = el('div', 'po-sec'), g = el('div', 'brk-g');
+      sec.appendChild(el('h3', 'tier-h', 'Week ' + w + ' ' + (wk.round ? wk.round + ' results' : 'results')));
+      wk.games.forEach(function (m) {
+        var sa = num(m.as), sb = num(m.bs), aw = sa > sb, c = el('div', 'brk-m');
+        c.appendChild(el('div', 'brk-v', poName(m.bracket)));
+        c.appendChild(el('div', 'brk-t', poLabel(d, aw ? m.a : m.b)));
+        c.appendChild(el('div', 'brk-h', 'won ' + f2(Math.max(sa, sb)) + ' to ' + f2(Math.min(sa, sb)) + ' over ' + poLabel(d, aw ? m.b : m.a)));
         g.appendChild(c);
       });
       sec.appendChild(g);
-      if (wk.byes && wk.byes.length) sec.appendChild(el('p', 'meta keep', 'Byes: ' + wk.byes.map(function (b) { return bname(b.bracket) + ' ' + label(b.team); }).join('; ') + '.'));
+      if (wk.byes && wk.byes.length) sec.appendChild(el('p', 'meta keep', 'Had a bye: ' + wk.byes.map(function (b) { return poLabel(d, b.team); }).join(', ') + '.'));
+      box.appendChild(sec);
     });
-    if (po.next) {
-      sec.appendChild(el('h4', 'po-h', 'Week ' + po.next.week + ' ' + po.next.round + 's'));
-      var ng = el('div', 'brk-g');
-      po.next.matchups.forEach(function (m) {
-        var c = el('div', 'brk-m');
-        c.appendChild(el('div', 'brk-v', bname(m.bracket)));
-        c.appendChild(el('div', 'brk-t', label(m.a)));
-        c.appendChild(el('div', 'brk-v', 'vs'));
-        c.appendChild(el('div', 'brk-t', label(m.b)));
-        ng.appendChild(c);
-      });
-      sec.appendChild(ng);
-      if (po.next.note) sec.appendChild(el('p', 'meta keep', po.next.note));
-    }
-    wrap.appendChild(sec);
   }
 
   // ---- Matchup scorebugs ----
@@ -532,7 +571,7 @@
     var o = null; try { o = getOutlook(x); } catch (e) { o = null; }
     if (!o || !o.sim) { host.appendChild(el('p', 'cap', 'Odds are not available yet.')); return; }
     var s = o.sim, wk = s.start, d = x.d, N2 = s.N;
-    if (wk > WEEKS) { renderBracket(host, d); return; }
+    if (wk > WEEKS) { if (poReady(d)) { renderPoNext(host, d); renderPoResults(host, d); } else renderBracket(host, d); return; }
     var games = fullSched()[String(wk)];
     if (!games || !games.length) { host.appendChild(el('p', 'cap', 'The Week ' + wk + ' schedule is not loaded yet.')); return; }
     var byI = {}; d.rows.forEach(function (r) { byI[r.i] = r; });
@@ -1134,7 +1173,7 @@
   }
 
   // ---- Outlook, odds, power (starters only; next week and schedule from /api/upcoming) ----
-  var CL = null;
+  var CL = null, PO = null, poSig = '';
   // Exact clinch flags from tools/clinch.py; ignored if they were computed for an older week.
   function clinchOf(i) {
     if (!CL) return null;
@@ -1143,6 +1182,9 @@
   }
   function clinchBadge(i) {
     var c = clinchOf(i); if (!c) return null;
+    var ps = poReady(getData()) ? poStatus()[i] : null;
+    if (ps && ps.bracket === 'championship') return ps.out ? el('span', 'cbadge out', 'Eliminated') : el('span', 'cbadge in', ps.champ ? 'Champion' : 'Still in');
+    if (ps) return el('span', 'cbadge out', 'Missed playoffs');
     if (c.po === 'eliminated') return el('span', 'cbadge out', 'Eliminated');
     if (c.bye === 'clinched') return el('span', 'cbadge bye', 'Bye clinched');
     if (c.po === 'clinched') return el('span', 'cbadge in', 'Clinched');
@@ -2086,6 +2128,12 @@
     fetch('/api/clinch').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       CL = d && d.teams ? d : null;
       if (CL && (tab === 'playoffs' || tab === 'table')) renderCurrent();
+    }).catch(function () {});
+    fetch('/api/playoffs').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var sig = JSON.stringify(d || null);
+      if (sig === poSig) return;
+      poSig = sig; PO = d && d.weeks && Object.keys(d.weeks).length ? d : null;
+      if (PO && (tab === 'playoffs' || tab === 'table' || tab === 'matchups')) renderCurrent();
     }).catch(function () {});
     fetch('/api/upcoming').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       var sig = JSON.stringify(d || null);
