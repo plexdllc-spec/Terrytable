@@ -1,0 +1,57 @@
+{
+  "season": 2026,
+  "note": "Playoff games. Kept out of scores.json so regular-season standings and weekly averages stay fixed.",
+  "weeks": {
+    "15": {
+      "round": "quarterfinal",
+      "games": [
+        {
+          "bracket": "championship",
+          "a": 3,
+          "b": 0,
+          "as": "124.24",
+          "bs": "92.26"
+        },
+        {
+          "bracket": "championship",
+          "a": 5,
+          "b": 7,
+          "as": "127.88",
+          "bs": "103.80"
+        },
+        {
+          "bracket": "consolation",
+          "a": 10,
+          "b": 11,
+          "as": "133.78",
+          "bs": "103.40"
+        },
+        {
+          "bracket": "consolation",
+          "a": 6,
+          "b": 9,
+          "as": "101.68",
+          "bs": "81.32"
+        }
+      ],
+      "byes": [
+        {
+          "bracket": "championship",
+          "team": 2
+        },
+        {
+          "bracket": "championship",
+          "team": 1
+        },
+        {
+          "bracket": "consolation",
+          "team": 4
+        },
+        {
+          "bracket": "consolation",
+          "team": 8
+        }
+      ]
+    }
+  }
+}
