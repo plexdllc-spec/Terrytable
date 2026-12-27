@@ -78,6 +78,7 @@
   <nav id="gnav" role="tablist" aria-label="Main sections">
     <button role="tab" id="g-standings" aria-selected="true" data-group="standings">Standings</button>
     <button role="tab" id="g-week" aria-selected="false" data-group="week">This Week</button>
+    <button role="tab" id="g-playoffs" aria-selected="false" data-group="playoffs">Playoffs</button>
     <button role="tab" id="g-history" aria-selected="false" data-group="history">History</button>
   </nav>
   <nav id="subnav" role="tablist" aria-label="Subsections">
@@ -100,6 +101,7 @@
           <button class="btn" id="toggle" aria-pressed="false">Show weeks</button>
         </div>
       </div>
+      <div id="x-race"></div>
       <div id="x-mine"></div>
       <div id="x-highlights"></div>
       <p class="meta" style="margin:8px 0 0">Top 6 make the playoffs. Top 2 get a bye.</p>
@@ -111,8 +113,12 @@
     <section id="p-playoffs" hidden>
       <div class="meta" id="pmeta"></div>
       <div class="ablock">
-        <div class="ph" data-open="1">Playoff picture</div>
+        <div class="ph" data-open="1" id="ph-picture">Playoff picture</div>
         <div id="picture"></div>
+      </div>
+      <div class="ablock" id="b-regular" hidden>
+        <div class="ph">Regular season final standings</div>
+        <div id="x-regular"></div>
       </div>
       <div class="ablock">
         <div class="ph">Team power</div>

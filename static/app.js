@@ -398,10 +398,12 @@
     $('pmeta').textContent = (d.sample ? 'Example data. ' : '') + 'After week ' + d.keys[d.keys.length - 1] + '. Ties on League Points are broken by Fantasy Points.';
     box.textContent = '';
     var r6 = rows[5], r7 = rows[6], k = 0, live = poReady(d);
+    $('b-regular').hidden = !live; $('x-regular').textContent = '';
+    $('ph-picture').textContent = live ? 'Playoff bracket' : 'Playoff picture';
     if (live) {
       $('pmeta').textContent = 'Playoffs through week ' + poWeeks().pop() + '. # is the regular-season rank.';
       renderPoTable(box, d); renderPoNext(box, d); renderPoResults(box, d);
-      box.appendChild(el('h3', 'po-big', 'Regular season final standings'));
+      box = $('x-regular');
       box.appendChild(el('p', 'meta keep', 'Ties on League Points are broken by Fantasy Points.'));
     }
     function tier(title, cls, list, fn) {
@@ -419,6 +421,24 @@
     tier('Outside', 'p-out', rows.slice(8), function (r, i) { return plate(r, 'p-out', d, i, gapText(r, r6, false), 'League pts'); });
     }
     if (!live && !d.sample && d.keys.length) renderBracket(box, d);
+  }
+  // Regular season: who holds a bye, who is in, and who is on the bubble, at the top of Standings.
+  function renderRace() {
+    var host = $('x-race'), d = getData(), rows = d.rows; host.textContent = '';
+    if (d.sample || !d.keys.length || seasonOver(d)) return;
+    host.appendChild(el('h3', 'tier-h', 'Playoff position after week ' + d.keys[d.keys.length - 1]));
+    var g = el('div', 'po-t');
+    rows.slice(0, 8).forEach(function (r, i) {
+      if (i === 6) g.appendChild(el('div', 'cutline', 'Playoff cutoff'));
+      var row = el('div', 'po-r' + (i > 5 ? ' bub' : ''));
+      row.appendChild(el('span', 'po-n', '#' + r.rank));
+      var mid = el('div', ''); mid.appendChild(el('div', 'po-tm', r.team));
+      mid.appendChild(el('div', 'po-s', i > 5 ? gapText(r, rows[5], false) : gapText(r, rows[6], true)));
+      row.appendChild(mid);
+      row.appendChild(el('span', 'cbadge ' + (i < 2 ? 'bye' : i < 6 ? 'in' : 'out'), i < 2 ? 'Bye' : i < 6 ? 'In' : 'On the bubble'));
+      g.appendChild(row);
+    });
+    host.appendChild(g);
   }
   function seasonOver(d) { return !d.sample && d.keys.length >= WEEKS; }
   // Playoff bracket (or, midseason, if the season ended today): byes and first-round games, with this season's meeting if there was one.
@@ -454,7 +474,7 @@
   // ---- Playoffs under way: status table, next games, results (from /api/playoffs) ----
   function poReady(d) { return !!PO && seasonOver(d); }
   function poWeeks() { return Object.keys(PO.weeks).sort(function (x, y) { return +x - +y; }); }
-  function poName(b) { return b === 'championship' ? 'Championship' : 'Consolation'; }
+  function poName(b) { return { championship: 'Championship', consolation: 'Consolation' }[b] || b + ' game'; }
   function poLabel(d, i) { var r = d.rows.filter(function (x) { return x.i === i; })[0]; return r ? '#' + r.rank + ' ' + r.team : 'Team ' + i; }
   // Per team: bracket, the week it was knocked out (its first loss), next opponent, champion flag.
   function poStatus() {
@@ -506,6 +526,7 @@
     });
     sec.appendChild(g);
     if (PO.next.note) sec.appendChild(el('p', 'meta keep', PO.next.note));
+    if (PO.next.yahoo_note) sec.appendChild(el('p', 'note', PO.next.yahoo_note));
     box.appendChild(sec);
   }
   function renderPoResults(box, d) {
@@ -1173,7 +1194,7 @@
   }
 
   // ---- Outlook, odds, power (starters only; next week and schedule from /api/upcoming) ----
-  var CL = null, PO = null, poSig = '';
+  var CL = null, PO = null;
   // Exact clinch flags from tools/clinch.py; ignored if they were computed for an older week.
   function clinchOf(i) {
     if (!CL) return null;
@@ -2129,12 +2150,6 @@
       CL = d && d.teams ? d : null;
       if (CL && (tab === 'playoffs' || tab === 'table')) renderCurrent();
     }).catch(function () {});
-    fetch('/api/playoffs').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var sig = JSON.stringify(d || null);
-      if (sig === poSig) return;
-      poSig = sig; PO = d && d.weeks && Object.keys(d.weeks).length ? d : null;
-      if (PO && (tab === 'playoffs' || tab === 'table' || tab === 'matchups')) renderCurrent();
-    }).catch(function () {});
     fetch('/api/upcoming').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       var sig = JSON.stringify(d || null);
       if (sig === upSig) return;
@@ -2441,15 +2456,20 @@
   function updateTicker() {
     var d = getData(), tk = $('ticker');
     if (d.sample) { tk.hidden = true; return; }
-    var n = d.keys[d.keys.length - 1], items = [], rows = d.rows;
-    d.weeksObj[n].forEach(function (m) {
+    var live = poReady(d), n = live ? poWeeks().pop() : d.keys[d.keys.length - 1], items = [], rows = d.rows;
+    (live ? PO.weeks[n].games : d.weeksObj[n]).forEach(function (m) {
       var a = Math.round(num(m.as) * 100), b = Math.round(num(m.bs) * 100);
       var hi = a >= b ? [m.a, m.as] : [m.b, m.bs], lo = a >= b ? [m.b, m.bs] : [m.a, m.as];
       items.push([[d.teams[hi[0]] + ' ', false], [f2(num(hi[1])), true], [a === b ? ' ties ' : ' def. ', false], [d.teams[lo[0]] + ' ', false], [f2(num(lo[1])), true]]);
     });
+    if (live) (PO.next ? PO.next.matchups : []).forEach(function (m) {
+      items.push([['Week ' + PO.next.week + ' ' + poName(m.bracket) + ': ', false], [d.teams[m.a] + ' vs ' + d.teams[m.b], true]]);
+    });
+    else {
     var tops = rows.filter(function (r) { return r.wk[n].top; });
     items.push([['Top scorer: ', false], [tops.map(function (r) { return r.team; }).join(' and '), true], [' ' + f2(tops[0].wk[n].pts), false]]);
     items.push([['Leader: ', false], [rows[0].team, true], [' ' + rows[0].lp + ' League Pts', false]]);
+    }
     var sig = JSON.stringify(items);
     if (sig === tickSig && !tk.hidden) return;
     tickSig = sig;
@@ -2469,7 +2489,7 @@
 
   // ---- Tabs, view mode, status ----
   var RENDER = {
-    table: function () { renderMine(); renderTable(); renderHighlights(); },
+    table: function () { renderRace(); renderMine(); renderTable(); renderHighlights(); },
     races: renderRaces,
     playoffs: function () { renderPlayoffs(); renderPower(); },
     whatif: renderWhatif,
@@ -2781,10 +2801,20 @@
 
   function renderCurrent() { if (!replaying) RENDER[tab](); if (loaded && !replaying) updateTicker(); }
   var GROUPS = [
-    ['standings', ['table', 'races', 'playoffs', 'whatif']],
+    ['standings', ['table', 'races', 'whatif']],
     ['week', ['matchups']],
+    ['playoffs', ['playoffs']],
     ['history', ['alltime']]
   ];
+  // The regular season leads until week 13; from then on the playoffs lead (first in the menu, and the page that opens).
+  var PO_LEAD_WEEK = 13;
+  function poLead() { var d = getData(); return !d.sample && d.keys.length >= PO_LEAD_WEEK - 1; }
+  function orderNav() {
+    var nav = $('gnav');
+    (poLead() ? ['playoffs', 'week', 'standings', 'history'] : ['standings', 'week', 'playoffs', 'history']).forEach(function (k, i) {
+      if (nav.children[i] !== $('g-' + k)) nav.insertBefore($('g-' + k), nav.children[i] || null);
+    });
+  }
   function groupOf(t) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][1].indexOf(t) >= 0) return GROUPS[i]; return GROUPS[0]; }
   function setTab(t) {
     if (replaying) return;
@@ -2881,18 +2911,22 @@
     finishIntro();
   }
   function load() {
-    fetch('/api/state').then(function (r) {
+    var po = fetch('/api/playoffs').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return PO; });
+    Promise.all([fetch('/api/state').then(function (r) {
       if (!r.ok) throw new Error('bad status');
       return r.json();
-    }).then(function (d) {
-      var sig = JSON.stringify([d.teams, d.weeks]);
+    }), po]).then(function (res) {
+      var d = res[0], p = res[1];
+      PO = p && p.weeks && Object.keys(p.weeks).length ? p : null;
+      var sig = JSON.stringify([d.teams, d.weeks, PO]);
       state.teams = d.teams || state.teams;
       state.weeks = d.weeks || {};
       loadFailed = false;
       setStatus('Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
       var wasLoaded = loaded;
       ready();
-      if (!wasLoaded) setTab(tab); else if (sig !== stateSig) renderCurrent();
+      orderNav();
+      if (!wasLoaded) setTab(tab === 'table' && poLead() ? 'playoffs' : tab); else if (sig !== stateSig) renderCurrent();
       stateSig = sig;
       loadLU();
     }).catch(function () {

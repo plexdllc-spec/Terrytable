@@ -435,13 +435,13 @@
   .dl-gap { text-align: center; font-weight: 700; color: var(--gold-soft); min-height: 1.3em; }
   .dl-tally, .dl-last { color: var(--muted); font-size: .92rem; margin-top: 6px; text-align: center; }
 @media (max-width: 760px) {
-  #gnav button { flex: 1 1 auto; padding: 9px 8px; font-size: 1.15rem; }
+  #gnav { gap: 4px; } #gnav button { flex: 1 1 auto; padding: 9px 4px; font-size: 1rem; }
   #subnav { flex-wrap: wrap; overflow-x: visible; gap: 6px; padding: 2px 0 6px; }
   #subnav button { flex: 1 1 auto; padding: 8px 5px; font-size: .86rem; }
 }
-@media (max-width: 350px) { #gnav button { padding: 9px 5px; font-size: 1rem; } .mine .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 350px) { #gnav button { padding: 9px 2px; font-size: .92rem; } .mine .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 html.big { font-size: 118%; } html.big body { font-size: 19px; }
-@media (max-width: 760px) { html.big .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.big #gnav button { font-size: 1rem; padding: 9px 5px; } }
+@media (max-width: 760px) { html.big .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.big #gnav button { font-size: .86rem; padding: 9px 3px; } }
 #x-mine { margin: 14px 0 18px; } #mysel { flex: 1; min-width: 0; }
 .mine { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--gold); padding: 10px 14px 14px; margin-top: 10px; }
 .mine .tiles { margin-bottom: 6px; } .mine-d summary { cursor: pointer; padding: 8px 0; font: 700 1.05rem var(--f-disp); color: var(--gold); }
@@ -489,7 +489,7 @@ html.big { font-size: 118%; } html.big body { font-size: 19px; }
   .po-n { font: 800 1.2rem var(--f-disp); font-style: italic; color: var(--gold); }
   .po-tm { font: 700 1.15rem var(--f-disp); line-height: 1.15; overflow-wrap: anywhere; }
   .po-s { color: var(--muted); font-size: .84rem; margin-top: 2px; }
-  .po-big { font: 700 1.35rem var(--f-disp); margin: 32px 0 4px; padding-top: 18px; border-top: 2px solid var(--line); }
+  .po-r.bub { border-left-style: dashed; } .po-t .cutline { margin: 6px 12px; } #x-race { margin-top: 14px; }
   .swg { display: grid; gap: 2px; margin-top: 10px; }
   .swc { display: grid; place-items: center; min-height: 30px; min-width: 0; font: 700 .95rem var(--f-disp); font-variant-numeric: tabular-nums; }
   .swh { color: var(--muted); font: 600 .72rem var(--f-body); overflow: hidden; }

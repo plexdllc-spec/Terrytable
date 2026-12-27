@@ -22,7 +22,8 @@ Weekly update (scores are hand-entered from Yahoo screenshots)
 5. Start the site locally (PORT=8099 python3 app.py) and run python3 tests/smoke_test.py, then push. Render deploys main automatically.
 
 Playoffs
-- After week 14 the Playoffs tab and Up next show the first-round bracket. Playoff scores have no place in scores.json yet.
+- Through week 12 the regular season leads, with playoff position and the bubble at the top of Standings. Once week 12 is final (week 13 is on), Playoffs moves to the front of the menu and opens first. To change the week, edit PO_LEAD_WEEK in static/app.js.
+- Playoff results and the next round live in playoffs.json, kept out of scores.json so regular-season standings stay fixed. League rules (highest seed plays lowest seed) win over Yahoo's bracket; explain any difference in next.yahoo_note.
 
 Saved on each visitor's own device
 - Their team (My season), bigger text, and mobile or desktop view. Nothing is sent to the server.

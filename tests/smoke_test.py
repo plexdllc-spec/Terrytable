@@ -7,10 +7,11 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8099"
-EXPECTED_GROUPS = ["Standings", "This Week", "History"]
+EXPECTED_GROUPS = ["Playoffs", "This Week", "Standings", "History"]
 EXPECTED_TABS = {
-    "standings": ["table", "races", "playoffs", "whatif"],
+    "standings": ["table", "races", "whatif"],
     "week": ["matchups"],
+    "playoffs": ["playoffs"],
     "history": ["alltime"],
 }
 
@@ -28,6 +29,33 @@ def main():
         groups = page.eval_on_selector_all("#gnav button", "els => els.map(e => e.textContent.trim())")
         if groups != EXPECTED_GROUPS:
             failures.append(f"groups {groups} != {EXPECTED_GROUPS}")
+
+        opened = page.eval_on_selector_all("main section", "els => els.filter(s => !s.hidden).map(s => s.id)")
+        if opened != ["p-playoffs"]:
+            failures.append(f"site opens on {opened}, expected the playoffs")
+
+        # Which part of the season leads: the regular season through week 11, the playoffs once week 12 is final.
+        for weeks, lead, race in ((11, "Standings", 8), (12, "Playoffs", 8)):
+            q = browser.new_page(viewport={"width": 430, "height": 900})
+            q.on("pageerror", lambda e: errors.append(str(e)))
+
+            def trimmed(route, request, n=weeks):
+                s = route.fetch().json()
+                s["weeks"] = {k: v for k, v in s["weeks"].items() if int(k) <= n}
+                route.fulfill(json=s)
+            q.route("**/api/state", trimmed)
+            q.goto(BASE)
+            q.wait_for_timeout(1500)
+            first = q.eval_on_selector("#gnav button", "e => e.textContent.trim()")
+            on = q.eval_on_selector("#gnav [aria-selected=true]", "e => e.textContent.trim()")
+            if first != lead or on != lead:
+                failures.append(f"after week {weeks}: menu starts with {first}, opens {on}, expected {lead}")
+            q.evaluate("document.getElementById('g-standings').click()")
+            q.wait_for_timeout(300)
+            got = q.eval_on_selector_all("#x-race .po-r", "e => e.length")
+            if got != race:
+                failures.append(f"after week {weeks}: playoff position lists {got} teams, expected {race}")
+            q.close()
 
         for group, tabs in EXPECTED_TABS.items():
             page.evaluate("g => document.querySelector('#gnav [data-group=\"' + g + '\"]').click()", group)
