@@ -23,7 +23,7 @@ Weekly update (scores are hand-entered from Yahoo screenshots)
 
 Playoffs
 - Through week 12 the regular season leads, with playoff position and the bubble at the top of Standings. Once week 12 is final (week 13 is on), Playoffs moves to the front of the menu and opens first. To change the week, edit PO_LEAD_WEEK in static/app.js.
-- Playoff results and the next round live in playoffs.json, kept out of scores.json so regular-season standings stay fixed. League rules (highest seed plays lowest seed) win over Yahoo's bracket; explain any difference in next.yahoo_note.
+- Playoff results and the next round live in playoffs.json, kept out of scores.json so regular-season standings stay fixed. League rules (highest seed plays lowest seed) win over Yahoo's bracket; explain any difference in yahoo_note, on the next round or on a finished week. Results are the games Yahoo played. Design choices are in DECISIONS.md.
 
 Saved on each visitor's own device
 - Their team (My season), bigger text, and mobile or desktop view. Nothing is sent to the server.

@@ -542,6 +542,7 @@
       });
       sec.appendChild(g);
       if (wk.byes && wk.byes.length) sec.appendChild(el('p', 'meta keep', 'Had a bye: ' + wk.byes.map(function (b) { return poLabel(d, b.team); }).join(', ') + '.'));
+      if (wk.yahoo_note) sec.appendChild(el('p', 'note', wk.yahoo_note));
       box.appendChild(sec);
     });
   }

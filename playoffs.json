@@ -52,39 +52,64 @@
           "team": 8
         }
       ]
+    },
+    "16": {
+      "round": "semifinal",
+      "games": [
+        {
+          "bracket": "championship",
+          "a": 3,
+          "b": 1,
+          "as": "116.10",
+          "bs": "79.20"
+        },
+        {
+          "bracket": "championship",
+          "a": 5,
+          "b": 2,
+          "as": "96.18",
+          "bs": "83.64"
+        },
+        {
+          "bracket": "consolation",
+          "a": 4,
+          "b": 10,
+          "as": "107.54",
+          "bs": "98.90"
+        },
+        {
+          "bracket": "consolation",
+          "a": 6,
+          "b": 8,
+          "as": "103.14",
+          "bs": "69.63"
+        },
+        {
+          "bracket": "5th place",
+          "a": 0,
+          "b": 7,
+          "as": "112.94",
+          "bs": "95.26"
+        }
+      ],
+      "yahoo_note": "These are the games Yahoo played. Yahoo locked its seeds before the playoffs, so its matchups differ from the bracket under league rules. In the championship, league rules had RayGun vs Dean and In The End vs Kupp. By these scores, Kupp and Dean reach the final either way. In the consolation bracket, Yahoo seeded Jewban #7 and Klitty #8. They tied on League Points, and Klitty ranks higher here on Fantasy Points."
     }
   },
   "next": {
-    "week": 16,
-    "round": "semifinal",
-    "note": "Seeds from regular-season standings. Top seed plays the lowest surviving seed in each bracket.",
+    "week": 17,
+    "round": "final",
+    "note": "The championship winner takes the 2026 title.",
     "matchups": [
       {
         "bracket": "championship",
-        "a": 1,
+        "a": 3,
         "b": 5
-      },
-      {
-        "bracket": "championship",
-        "a": 2,
-        "b": 3
-      },
-      {
-        "bracket": "consolation",
-        "a": 8,
-        "b": 10
       },
       {
         "bracket": "consolation",
         "a": 4,
         "b": 6
-      },
-      {
-        "bracket": "5th place",
-        "a": 0,
-        "b": 7
       }
-    ],
-    "yahoo_note": "Yahoo shows different championship semifinals: In The End vs Dean and RayGun vs Kupp. Yahoo locked its seeds before the playoffs and they cannot be changed. The bracket here follows league rules."
+    ]
   }
 }
